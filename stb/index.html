@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventaris, Rekap Barang & STB — KDKMP</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    /* Styling Kertas A4 STB */
+    .a4-paper {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 16mm 18mm;
+      background: #ffffff;
+      color: #000000;
+      font-family: 'Times New Roman', Times, serif;
+      line-height: 1.4;
+      font-size: 11pt;
+    }
+
+    .a4-paper * {
+      font-family: 'Times New Roman', Times, serif;
+    }
+
+    @media (max-width: 1279px) {
+      .a4-scroll-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+
+    /* Aturan Cetak Umum (Laporan Inventaris) & Isolasi Cetak STB */
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      /* Mode Isolasi Cetak Khusus STB */
+      body.printing-stb .print-only,
+      body.printing-stb header,
+      body.printing-stb nav,
+      body.printing-stb #view-dashboard,
+      body.printing-stb #view-transaksi,
+      body.printing-stb #view-barang,
+      body.printing-stb #view-riwayat,
+      body.printing-stb #stb-form-panel,
+      body.printing-stb #stb-preview-bar,
+      body.printing-stb #stb-archive-panel {
+        display: none !important;
+      }
+
+      body.printing-stb main {
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      body.printing-stb #view-stb {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      body.printing-stb #stb-grid-layout {
+        display: block !important;
+      }
+
+      body.printing-stb .a4-scroll-wrap {
+        overflow: visible !important;
+        display: block !important;
+      }
+
+      body.printing-stb #stb-print-area {
+        width: 210mm !important;
+        min-height: 297mm !important;
+        padding: 14mm 16mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+      }
+
+      body.printing-stb tr,
+      body.printing-stb .signature-block,
+      body.printing-stb .photo-evidence-block {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Custom Confirmation Modal (Pengganti confirm) -->
+  <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-xl shadow-xl max-w-sm w-full p-6 border border-slate-200">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-800 mb-2">Konfirmasi</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mb-6">Apakah Anda yakin?</p>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-cancel" type="button" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Batal</button>
+        <button id="confirm-ok" type="button" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg transition">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan Profil & Kop KDKMP -->
+  <div id="profile-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full my-8 border border-slate-200 overflow-hidden">
+      <div class="bg-red-700 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Pengaturan Profil & Kop KDKMP</h3>
+          <p class="text-xs text-red-100">Sesuaikan identitas KDKMP agar dapat digunakan untuk desa/kelurahan mana saja.</p>
+        </div>
+        <button type="button" onclick="closeProfileModal()" class="text-white/80 hover:text-white text-xl font-bold leading-none px-2">&times;</button>
+      </div>
+
+      <form id="form-profile" onsubmit="saveProfile(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Desa / Kelurahan</label>
+            <input type="text" id="prof-desa" placeholder="Contoh: Putatkumpul" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kecamatan</label>
+            <input type="text" id="prof-kecamatan" placeholder="Contoh: Turi" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kabupaten / Kota</label>
+            <input type="text" id="prof-kabupaten" placeholder="Contoh: Lamongan" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Provinsi</label>
+            <input type="text" id="prof-provinsi" placeholder="Contoh: Jawa Timur" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Lengkap Kantor / Gudang</label>
+          <input type="text" id="prof-alamat" placeholder="Contoh: Jl. Raya Balai Desa No. 01, Kec. Turi, Kab. Lamongan" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Singkatan KDKMP (untuk No. Surat)</label>
+            <input type="text" id="prof-kode" placeholder="Contoh: KDKMP" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-red-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat TTD (Opsional)</label>
+            <input type="text" id="prof-tempat-ttd" placeholder="Kosongkan agar otomatis ikut Nama Desa" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Upload Logo Kiri & Kanan -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <label class="block text-xs font-bold text-slate-700 mb-2">Logo Kiri Kop (Default: KOP DES KEL)</label>
+            <div class="flex items-center gap-3 mb-2">
+              <div id="prof-preview-logo-left" class="w-16 h-12 bg-white border border-slate-200 rounded flex items-center justify-center overflow-hidden p-1"></div>
+              <div class="flex flex-col gap-1.5 flex-1">
+                <label class="text-center text-xs font-medium bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+                  Upload Logo Baru
+                  <input type="file" accept="image/*" onchange="handleLogoUpload(event, 'left')" class="hidden" />
+                </label>
+                <button type="button" onclick="resetLogo('left')" class="text-xs text-red-600 hover:underline text-left">Reset Logo Default</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <label class="block text-xs font-bold text-slate-700 mb-2">Logo Kanan Kop (Default: Agrinas)</label>
+            <div class="flex items-center gap-3 mb-2">
+              <div id="prof-preview-logo-right" class="w-16 h-12 bg-white border border-slate-200 rounded flex items-center justify-center overflow-hidden p-1"></div>
+              <div class="flex flex-col gap-1.5 flex-1">
+                <label class="text-center text-xs font-medium bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+                  Upload Logo Baru
+                  <input type="file" accept="image/*" onchange="handleLogoUpload(event, 'right')" class="hidden" />
+                </label>
+                <button type="button" onclick="resetLogo('right')" class="text-xs text-red-600 hover:underline text-left">Reset Logo Default</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeProfileModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">Batal</button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg shadow">Simpan Profil KDKMP</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-red-700 text-white shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-white text-red-700 font-extrabold flex items-center justify-center text-lg shadow shrink-0">
+          MP
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold leading-tight">Inventaris & Rekap Barang KDKMP</h1>
+          <p id="header-subtitle" class="text-xs text-red-100">Koperasi Desa/Kelurahan Merah Putih</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="openProfileModal()" class="bg-white text-red-700 hover:bg-red-50 font-semibold text-xs sm:text-sm px-3 py-2 rounded-lg shadow-sm transition">
+          Profil KDKMP
+        </button>
+        <button type="button" onclick="exportCSV()" class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm px-3 py-2 rounded-lg transition">
+          Export CSV
+        </button>
+        <button type="button" onclick="printInventoryReport()" class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm px-3 py-2 rounded-lg transition">
+          Cetak Laporan
+        </button>
+        <button type="button" onclick="backupJSON()" class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm px-3 py-2 rounded-lg transition">
+          Backup Data
+        </button>
+        <label class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm px-3 py-2 rounded-lg transition cursor-pointer">
+          Restore
+          <input type="file" accept=".json" onchange="restoreJSON(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Kop Cetak Laporan Inventaris (Hanya muncul saat Print Laporan) -->
+  <div class="print-only max-w-7xl mx-auto px-4 pt-4 pb-3 border-b-2 border-slate-800 mb-4">
+    <h1 class="text-xl font-bold uppercase text-center">Laporan Rekapitulasi Keluar Masuk Barang</h1>
+    <p id="print-inv-kdkmp" class="text-sm font-semibold text-center">Koperasi Desa/Kelurahan Merah Putih (KDKMP)</p>
+    <p id="print-inv-address" class="text-xs text-center text-slate-600"></p>
+    <p id="printDate" class="text-xs text-center text-slate-500 mt-1"></p>
+  </div>
+
+  <!-- Navigasi Tab -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-20 no-print">
+    <div class="max-w-7xl mx-auto px-4 flex gap-2 overflow-x-auto">
+      <button type="button" onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-red-700 text-red-700 whitespace-nowrap">
+        Dashboard
+      </button>
+      <button type="button" onclick="switchTab('transaksi')" id="tab-transaksi" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+        Catat Keluar / Masuk
+      </button>
+      <button type="button" onclick="switchTab('barang')" id="tab-barang" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+        Master Data Barang
+      </button>
+      <button type="button" onclick="switchTab('riwayat')" id="tab-riwayat" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+        Riwayat & Rekap
+      </button>
+      <button type="button" onclick="switchTab('stb')" id="tab-stb" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
+        <span>Surat Terima Barang (STB)</span>
+        <span class="px-1.5 py-0.5 text-[10px] font-bold bg-red-100 text-red-700 rounded-full">Baru</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+
+    <!-- ================= TAB 1: DASHBOARD ================= -->
+    <section id="view-dashboard" class="space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">Total Jenis Barang</p>
+          <p id="kpi-sku" class="text-2xl font-bold text-slate-800 mt-1">0</p>
+          <p id="kpi-total-stok" class="text-xs text-slate-500 mt-1">Total 0 unit tersimpan</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">Total Barang Masuk</p>
+          <p id="kpi-masuk" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+          <p class="text-xs text-slate-500 mt-1">Akumulasi unit masuk</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">Total Barang Keluar</p>
+          <p id="kpi-keluar" class="text-2xl font-bold text-rose-600 mt-1">0</p>
+          <p class="text-xs text-slate-500 mt-1">Akumulasi unit keluar</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">Estimasi Nilai Stok</p>
+          <p id="kpi-aset" class="text-2xl font-bold text-blue-700 mt-1">Rp 0</p>
+          <p class="text-xs text-slate-500 mt-1">Berdasarkan harga satuan</p>
+        </div>
+      </div>
+
+      <!-- Peringatan Stok Menipis -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 class="font-bold text-slate-800">Peringatan Stok Menipis</h2>
+            <p class="text-xs text-slate-500">Barang dengan stok sama dengan atau di bawah batas minimum</p>
+          </div>
+          <span id="badge-low-stock" class="px-2.5 py-1 text-xs font-bold rounded-full bg-rose-100 text-rose-700">0 Barang</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-5 py-3">Kode</th>
+                <th class="px-5 py-3">Nama Barang</th>
+                <th class="px-5 py-3">Kategori</th>
+                <th class="px-5 py-3 text-right">Stok Saat Ini</th>
+                <th class="px-5 py-3 text-right">Stok Min</th>
+                <th class="px-5 py-3 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="table-low-stock" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5 Transaksi Terakhir -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+          <h2 class="font-bold text-slate-800">Aktivitas Terakhir</h2>
+          <button type="button" onclick="switchTab('riwayat')" class="text-xs font-semibold text-red-700 hover:underline no-print">Lihat Semua &rarr;</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-5 py-3">Tanggal</th>
+                <th class="px-5 py-3">Jenis</th>
+                <th class="px-5 py-3">Barang</th>
+                <th class="px-5 py-3 text-right">Jumlah</th>
+                <th class="px-5 py-3">Pihak / Keterangan</th>
+                <th class="px-5 py-3">Petugas</th>
+              </tr>
+            </thead>
+            <tbody id="table-recent" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: TRANSAKSI ================= -->
+    <section id="view-transaksi" class="hidden space-y-6">
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm max-w-3xl mx-auto">
+        <h2 class="text-lg font-bold text-slate-800 mb-1">Catat Barang Masuk / Keluar</h2>
+        <p class="text-xs text-slate-500 mb-5">Stok pada Master Barang akan otomatis bertambah atau berkurang.</p>
+
+        <form id="form-transaksi" onsubmit="simpanTransaksi(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Transaksi *</label>
+              <select id="trx-jenis" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none">
+                <option value="MASUK">Barang Masuk (+)</option>
+                <option value="KELUAR">Barang Keluar (-)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal *</label>
+              <input type="date" id="trx-tanggal" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Barang *</label>
+              <select id="trx-barang" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none">
+                <option value="">-- Pilih Barang --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah *</label>
+              <input type="number" id="trx-jumlah" min="1" required placeholder="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Supplier / Tujuan / Anggota *</label>
+              <input type="text" id="trx-pihak" required placeholder="Contoh: Bulog / Poktan Makmur / Toko Warga" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Petugas / PIC *</label>
+              <input type="text" id="trx-pic" required placeholder="Nama pengurus yang mencatat" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Tambahan (Opsional)</label>
+            <input type="text" id="trx-catatan" placeholder="No. Nota / Surat Jalan / Kondisi barang" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+          </div>
+
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="reset" class="px-4 py-2 text-sm rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100">Reset</button>
+            <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-lg bg-red-700 text-white hover:bg-red-800 shadow">Simpan Transaksi</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: MASTER BARANG ================= -->
+    <section id="view-barang" class="hidden space-y-6">
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm no-print">
+        <h2 id="form-barang-title" class="text-lg font-bold text-slate-800 mb-4">Tambah Barang Baru</h2>
+        <form id="form-barang" onsubmit="simpanBarang(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <input type="hidden" id="brg-id" />
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kode / SKU *</label>
+            <input type="text" id="brg-kode" required placeholder="BRG-001" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Barang *</label>
+            <input type="text" id="brg-nama" required placeholder="Beras Medium 5kg" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori *</label>
+            <select id="brg-kategori" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="Sembako">Sembako</option>
+              <option value="Pupuk & Pertanian">Pupuk & Pertanian</option>
+              <option value="Apotek / Kesehatan">Apotek / Kesehatan</option>
+              <option value="Gas & Energi">Gas & Energi</option>
+              <option value="ATK & Operasional">ATK & Operasional</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Satuan *</label>
+            <input type="text" id="brg-satuan" required placeholder="Sak / Kg / Liter / Pcs" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Stok Awal *</label>
+            <input type="number" id="brg-stok" min="0" required value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Stok Minimum (Alert) *</label>
+            <input type="number" id="brg-min" min="0" required value="5" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Satuan (Rp)</label>
+            <input type="number" id="brg-harga" min="0" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div class="flex items-end gap-2">
+            <button type="submit" class="flex-1 bg-red-700 hover:bg-red-800 text-white font-semibold text-sm py-2 px-4 rounded-lg">Simpan</button>
+            <button type="button" onclick="resetFormBarang()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm py-2 px-3 rounded-lg">Batal</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 class="font-bold text-slate-800">Daftar Stok Barang</h2>
+          <input type="text" id="search-barang" oninput="renderBarang()" placeholder="Cari kode / nama barang..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-64 no-print" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-5 py-3">Kode</th>
+                <th class="px-5 py-3">Nama Barang</th>
+                <th class="px-5 py-3">Kategori</th>
+                <th class="px-5 py-3 text-right">Stok</th>
+                <th class="px-5 py-3 text-right">Min</th>
+                <th class="px-5 py-3 text-right">Harga Satuan</th>
+                <th class="px-5 py-3 text-right">Nilai Aset</th>
+                <th class="px-5 py-3 text-center no-print">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="table-barang" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: RIWAYAT & REKAP ================= -->
+    <section id="view-riwayat" class="hidden space-y-6">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 no-print">
+        <input type="text" id="filter-cari" oninput="renderRiwayat()" placeholder="Cari barang / pihak / PIC..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <select id="filter-jenis" onchange="renderRiwayat()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          <option value="">Semua Jenis</option>
+          <option value="MASUK">Barang Masuk</option>
+          <option value="KELUAR">Barang Keluar</option>
+        </select>
+        <input type="date" id="filter-dari" onchange="renderRiwayat()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" title="Dari Tanggal" />
+        <input type="date" id="filter-sampai" onchange="renderRiwayat()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" title="Sampai Tanggal" />
+        <button type="button" onclick="resetFilter()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-lg px-3 py-2">Reset Filter</button>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-slate-800">Riwayat Transaksi Keluar Masuk</h2>
+          <div class="text-xs font-semibold flex gap-4">
+            <span class="text-emerald-700">Total Masuk: <span id="rekap-masuk">0</span></span>
+            <span class="text-rose-700">Total Keluar: <span id="rekap-keluar">0</span></span>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-5 py-3">Tanggal</th>
+                <th class="px-5 py-3">Jenis</th>
+                <th class="px-5 py-3">Barang</th>
+                <th class="px-5 py-3 text-right">Jumlah</th>
+                <th class="px-5 py-3">Supplier / Tujuan</th>
+                <th class="px-5 py-3">Catatan</th>
+                <th class="px-5 py-3">Petugas</th>
+                <th class="px-5 py-3 text-center no-print">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="table-riwayat" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5: SURAT TERIMA BARANG (STB) ================= -->
+    <section id="view-stb" class="hidden">
+      <div id="stb-grid-layout" class="grid grid-cols-1 xl:grid-cols-[440px_1fr] gap-6 items-start">
+
+        <!-- KIRI: PANEL INPUT FORM STB -->
+        <div id="stb-form-panel" class="no-print space-y-5">
+
+          <!-- Card 1: Info Dokumen -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+              <h2 class="text-sm font-bold text-slate-800">1. Informasi Dokumen STB</h2>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openProfileModal()" class="text-xs font-semibold text-red-700 hover:underline">Atur Kop</button>
+                <span class="text-slate-300">|</span>
+                <button type="button" onclick="confirmResetStb()" class="text-xs text-slate-500 hover:text-red-700">Reset</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor STB</label>
+                <input type="text" id="stb-nomor" oninput="renderStbPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Terima</label>
+                <input type="date" id="stb-tanggal" oninput="renderStbPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Terima (WIB)</label>
+                <input type="time" id="stb-jam" oninput="renderStbPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Supplier / Pengirim / Agen / Ekspedisi</label>
+                <input type="text" id="stb-supplier" oninput="renderStbPreview()" placeholder="Contoh: Perum Bulog / Agen LPG Resmi" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">No. Surat Jalan / DO (Opsional)</label>
+                <input type="text" id="stb-sj" oninput="renderStbPreview()" placeholder="SJ-001/XII/2026" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">No. Polisi Kendaraan (Opsional)</label>
+                <input type="text" id="stb-nopol" oninput="renderStbPreview()" placeholder="S 8123 AB" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-red-600 focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Daftar Barang Diterima -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+              <h2 class="text-sm font-bold text-slate-800">2. Daftar Barang Diterima</h2>
+              <button type="button" onclick="addStbItem()" class="px-2.5 py-1 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white rounded-lg">+ Baris</button>
+            </div>
+
+            <!-- Tambah Cepat Komoditas -->
+            <div class="mb-3">
+              <p class="text-[11px] text-slate-500 mb-1.5">Tambah cepat komoditas umum:</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="quickAddStbItem('LPG 3 Kg', 'Tabung')" class="px-2.5 py-1 text-xs bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-full">+ LPG 3 Kg</button>
+                <button type="button" onclick="quickAddStbItem('Beras SPHP 5 Kg', 'Sak')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-full">+ Beras SPHP 5 Kg</button>
+                <button type="button" onclick="quickAddStbItem('MinyakKita 1 Liter', 'Pouch')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-full">+ MinyakKita 1 L</button>
+                <button type="button" onclick="quickAddStbItem('Pupuk Urea Bersubsidi 50 Kg', 'Sak')" class="px-2.5 py-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-full">+ Pupuk Urea 50 Kg</button>
+              </div>
+            </div>
+
+            <div id="stb-items-container" class="space-y-3"></div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Tambahan / Verifikasi</label>
+              <textarea id="stb-catatan" rows="2" oninput="renderStbPreview()" placeholder="Contoh: Barang diterima dalam keadaan baik dan tersegel." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none"></textarea>
+            </div>
+          </div>
+
+          <!-- Card 3: Lampiran Bukti Foto -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h2 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-3 mb-3">3. Lampiran Bukti Foto <span class="text-xs font-normal text-slate-400">(Maks. 2 Foto)</span></h2>
+            <label class="flex flex-col items-center justify-center w-full h-20 border-2 border-dashed border-slate-300 hover:border-red-600 rounded-xl cursor-pointer bg-slate-50 hover:bg-red-50/30 transition text-center p-2">
+              <span class="text-xs font-medium text-slate-600">Klik untuk unggah foto bukti penerimaan</span>
+              <span class="text-[11px] text-slate-400">Otomatis dikompres agar ringan di penyimpanan</span>
+              <input type="file" id="stb-photo-input" accept="image/*" multiple onchange="handleStbPhotoUpload(event)" class="hidden" />
+            </label>
+            <div id="stb-photos-form" class="grid grid-cols-2 gap-2.5 mt-3 empty:hidden"></div>
+          </div>
+
+          <!-- Card 4: Penandatangan & Integrasi Stok -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <h2 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-3">4. Tanda Tangan & Simpan</h2>
+
+            <!-- Checkbox Tampilkan TTD Yang Menyerahkan (DEFAULT TIDAK DICENTANG) -->
+            <label class="flex items-center gap-2.5 p-2.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer">
+              <input type="checkbox" id="stb-show-sender" onchange="toggleSenderSignField(); renderStbPreview();" class="w-4 h-4 accent-red-700 rounded" />
+              <span class="text-xs font-semibold text-slate-700">Tampilkan TTD Yang Menyerahkan</span>
+            </label>
+
+            <div id="stb-sender-field-wrap" class="hidden">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Yang Menyerahkan (Opsional)</label>
+              <input type="text" id="stb-ttd-penyerah" oninput="renderStbPreview()" placeholder="Nama pihak yang menyerahkan" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Yang Menerima</label>
+              <input type="text" id="stb-ttd-penerima" oninput="renderStbPreview()" placeholder="Nama penerima barang" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Yang Mengetahui</label>
+              <input type="text" id="stb-ttd-mengetahui" oninput="renderStbPreview()" placeholder="Nama pihak yang mengetahui" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+            </div>
+
+            <!-- Checkbox Otomatis Catat ke Inventaris -->
+            <label class="flex items-start gap-2.5 p-3 bg-emerald-50/70 rounded-lg border border-emerald-200 cursor-pointer">
+              <input type="checkbox" id="stb-sync-inventory" checked class="w-4 h-4 mt-0.5 accent-emerald-600 rounded" />
+              <span class="text-xs text-emerald-900 leading-relaxed">
+                <strong>Otomatis catat barang diterima ke Inventaris (Barang Masuk)</strong><br />
+                <span class="text-[11px] text-emerald-700">Barang yang cocok dengan Master Data Barang otomatis menambah stok & masuk Riwayat.</span>
+              </span>
+            </label>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+              <button type="button" onclick="saveStbArchive()" class="py-2.5 px-3 text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-white rounded-lg transition">
+                Simpan STB
+              </button>
+              <button type="button" onclick="printStbDocument()" class="py-2.5 px-3 text-xs sm:text-sm font-semibold bg-red-700 hover:bg-red-800 text-white rounded-lg shadow transition">
+                Cetak / Simpan PDF STB
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KANAN: PREVIEW A4 & ARSIP STB -->
+        <div class="space-y-6">
+          <div id="stb-preview-bar" class="no-print bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span class="text-xs font-semibold text-slate-700">Pratinjau Dokumen A4 STB (Real-time)</span>
+            </div>
+            <button type="button" onclick="printStbDocument()" class="text-xs font-semibold text-red-700 hover:underline">Cetak / Simpan PDF STB &rarr;</button>
+          </div>
+
+          <!-- KERTAS A4 STB -->
+          <div class="a4-scroll-wrap flex justify-center">
+            <div id="stb-print-area" class="a4-paper shadow-lg border border-slate-300 rounded-sm">
+
+              <!-- KOP SURAT 3 KOLOM -->
+              <div style="display: grid; grid-template-columns: 95px 1fr 110px; align-items: center; gap: 10px; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 14px;">
+                <div id="kop-logo-left" style="display: flex; align-items: center; justify-content: center;"></div>
+                <div style="text-align: center; line-height: 1.3;">
+                  <div style="font-size: 12.5pt; font-weight: bold;">KOPERASI DESA/KELURAHAN MERAH PUTIH (KDKMP)</div>
+                  <div id="kop-line-2" style="font-size: 11.5pt; font-weight: bold;">DESA/KELURAHAN [NAMA DESA] — KECAMATAN [KECAMATAN]</div>
+                  <div id="kop-line-3" style="font-size: 11pt; font-weight: bold;">KABUPATEN/KOTA [KABUPATEN], [PROVINSI]</div>
+                  <div id="kop-line-4" style="font-size: 9pt; font-style: italic; margin-top: 2px;">Alamat: [Alamat Lengkap Kantor / Gudang]</div>
+                </div>
+                <div id="kop-logo-right" style="display: flex; align-items: center; justify-content: center;"></div>
+              </div>
+
+              <!-- JUDUL SURAT -->
+              <div style="text-align: center; margin-bottom: 14px;">
+                <div style="font-size: 13pt; font-weight: bold; text-decoration: underline;">SURAT TERIMA BARANG (STB)</div>
+                <div style="font-size: 10.5pt; margin-top: 2px;">Nomor: <span id="prev-stb-nomor">-</span></div>
+              </div>
+
+              <!-- METADATA -->
+              <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 10.5pt;">
+                <tr>
+                  <td style="width: 18%; padding: 2px 4px; vertical-align: top;">Tanggal / Jam</td>
+                  <td style="width: 2%; padding: 2px 2px; vertical-align: top;">:</td>
+                  <td style="width: 34%; padding: 2px 4px; vertical-align: top;" id="prev-stb-datetime">-</td>
+                  <td style="width: 18%; padding: 2px 4px; vertical-align: top;">No. Surat Jalan</td>
+                  <td style="width: 2%; padding: 2px 2px; vertical-align: top;">:</td>
+                  <td style="width: 26%; padding: 2px 4px; vertical-align: top;" id="prev-stb-sj">-</td>
+                </tr>
+                <tr>
+                  <td style="padding: 2px 4px; vertical-align: top;">Pengirim / Agen</td>
+                  <td style="padding: 2px 2px; vertical-align: top;">:</td>
+                  <td style="padding: 2px 4px; vertical-align: top; font-weight: bold;" id="prev-stb-supplier">-</td>
+                  <td style="padding: 2px 4px; vertical-align: top;">No. Polisi</td>
+                  <td style="padding: 2px 2px; vertical-align: top;">:</td>
+                  <td style="padding: 2px 4px; vertical-align: top;" id="prev-stb-nopol">-</td>
+                </tr>
+              </table>
+
+              <p style="margin: 0 0 8px 0; font-size: 10.5pt;">
+                Telah diterima barang dari pihak pengirim tersebut di atas dengan rincian verifikasi fisik sebagai berikut:
+              </p>
+
+              <!-- TABEL BARANG -->
+              <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 10pt;">
+                <thead>
+                  <tr style="background-color: #f3f4f6;">
+                    <th style="border: 1px solid #000; padding: 5px 4px; text-align: center; width: 5%;">No</th>
+                    <th style="border: 1px solid #000; padding: 5px 6px; text-align: left; width: 29%;">Nama Barang</th>
+                    <th style="border: 1px solid #000; padding: 5px 4px; text-align: center; width: 10%;">Jml Kirim</th>
+                    <th style="border: 1px solid #000; padding: 5px 4px; text-align: center; width: 10%;">Jml Terima</th>
+                    <th style="border: 1px solid #000; padding: 5px 4px; text-align: center; width: 9%;">Selisih</th>
+                    <th style="border: 1px solid #000; padding: 5px 4px; text-align: center; width: 9%;">Satuan</th>
+                    <th style="border: 1px solid #000; padding: 5px 4px; text-align: center; width: 12%;">Kondisi</th>
+                    <th style="border: 1px solid #000; padding: 5px 6px; text-align: left; width: 16%;">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="prev-stb-items"></tbody>
+              </table>
+
+              <!-- CATATAN -->
+              <div style="margin-bottom: 14px; font-size: 10pt;">
+                <strong>Catatan Verifikasi:</strong>
+                <div id="prev-stb-catatan" style="border: 1px solid #000; padding: 5px 8px; min-height: 32px; margin-top: 3px; white-space: pre-wrap;">-</div>
+              </div>
+
+              <!-- BLOK TANDA TANGAN BERSIH (TANPA KETERANGAN JABATAN/PERAN) -->
+              <div id="prev-stb-signatures" class="signature-block" style="margin-top: 22px; font-size: 10.5pt;"></div>
+
+              <!-- LAMPIRAN BUKTI FOTO (OPSIONAL) -->
+              <div id="prev-stb-photo-section" class="photo-evidence-block" style="display: none; margin-top: 18px; border-top: 1px dashed #666; padding-top: 10px;">
+                <div style="font-size: 10pt; font-weight: bold; margin-bottom: 6px;">Lampiran Bukti Foto Penerimaan:</div>
+                <div id="prev-stb-photo-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;"></div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ARSIP STB -->
+          <div id="stb-archive-panel" class="no-print bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3 mb-3">
+              <div>
+                <h2 class="font-bold text-slate-800 text-sm">Riwayat Arsip STB</h2>
+                <p class="text-xs text-slate-500">Dokumen STB tersimpan di perangkat ini.</p>
+              </div>
+              <button type="button" onclick="exportStbArchiveCSV()" class="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition">
+                Export Arsip STB (CSV)
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600 uppercase border-y border-slate-200">
+                  <tr>
+                    <th class="px-3 py-2.5">No. STB</th>
+                    <th class="px-3 py-2.5">Tanggal</th>
+                    <th class="px-3 py-2.5">Pengirim / Supplier</th>
+                    <th class="px-3 py-2.5">Ringkasan Barang</th>
+                    <th class="px-3 py-2.5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="table-stb-archive" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // STORAGE KEYS & DEFAULT DATA
+    // =========================================================================
+    const STORAGE_KEY_BARANG = 'kdkmp_barang_v1';
+    const STORAGE_KEY_TRX = 'kdkmp_trx_v1';
+    const STORAGE_KEY_STB = 'kdkmp_arsip_stb_v1';
+    const STORAGE_KEY_PROFILE = 'kdkmp_profil_v1';
+
+    const defaultBarang = [
+      { id: '1', kode: 'SMB-001', nama: 'Beras SPHP 5 Kg', kategori: 'Sembako', satuan: 'Sak', stok: 45, min: 15, harga: 62500 },
+      { id: '2', kode: 'SMB-002', nama: 'MinyakKita 1 Liter', kategori: 'Sembako', satuan: 'Pouch', stok: 12, min: 20, harga: 15700 },
+      { id: '3', kode: 'PPK-001', nama: 'Pupuk Urea Bersubsidi 50 Kg', kategori: 'Pupuk & Pertanian', satuan: 'Sak', stok: 30, min: 10, harga: 112500 },
+      { id: '4', kode: 'GAS-001', nama: 'LPG 3 Kg', kategori: 'Gas & Energi', satuan: 'Tabung', stok: 8, min: 10, harga: 18000 }
+    ];
+
+    const defaultTrx = [
+      { id: 't1', tanggal: new Date().toISOString().slice(0, 10), jenis: 'MASUK', barangId: '1', barangNama: 'Beras SPHP 5 Kg', satuan: 'Sak', jumlah: 50, pihak: 'Perum Bulog', pic: 'Budi (Pengurus)', catatan: 'Pengadaan awal bulan' },
+      { id: 't2', tanggal: new Date().toISOString().slice(0, 10), jenis: 'KELUAR', barangId: '1', barangNama: 'Beras SPHP 5 Kg', satuan: 'Sak', jumlah: 5, pihak: 'Anggota RT 02', pic: 'Siti (Kasir)', catatan: 'Penjualan harian' }
+    ];
+
+    const defaultProfile = {
+      desa: '',
+      kecamatan: '',
+      kabupaten: '',
+      provinsi: '',
+      alamat: '',
+      kode: 'KDKMP',
+      tempatTtd: '',
+      logoLeft: '',
+      logoRight: ''
+    };
+
+    // Inline SVG Default Logo Kiri: KOP DES KEL MERAH PUTIH
+    const DEFAULT_LOGO_LEFT_SVG = `
+      <svg viewBox="0 0 210 130" width="90" height="58" xmlns="http://www.w3.org/2000/svg">
+        <!-- Tiang & Bendera Merah Putih -->
+        <line x1="86" y1="6" x2="86" y2="30" stroke="#4b5563" stroke-width="2.2" />
+        <circle cx="86" cy="6" r="2.5" fill="#9ca3af" />
+        <path d="M86 8 C76 4, 70 13, 60 9 L60 18 C70 22, 76 13, 86 17 Z" fill="#dc2626" />
+        <path d="M86 17 C76 13, 70 22, 60 18 L60 27 C70 31, 76 22, 86 26 Z" fill="#f3f4f6" stroke="#d1d5db" stroke-width="0.6" />
+        <!-- Siluet Rumah Merah -->
+        <path d="M14 72 L86 26 L86 92 C86 92, 75 90, 75 80 L75 43 L34 69 L34 114 L182 114 C186 114, 186 122, 182 122 L28 122 C24 122, 22 119, 22 115 L22 76 L14 76 C10 76, 10 73, 14 72 Z" fill="#b91c1c" />
+        <!-- Jendela 4 Kotak Abu-abu -->
+        <rect x="44" y="72" width="11" height="10" fill="#6b7280" rx="1" />
+        <rect x="58" y="72" width="11" height="10" fill="#6b7280" rx="1" />
+        <rect x="44" y="85" width="11" height="10" fill="#6b7280" rx="1" />
+        <rect x="58" y="85" width="11" height="10" fill="#6b7280" rx="1" />
+        <!-- Teks KOP DES KEL -->
+        <text x="95" y="50" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="27" fill="#b91c1c" letter-spacing="1">KOP</text>
+        <text x="95" y="74" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="27" fill="#b91c1c" letter-spacing="1">DES</text>
+        <text x="95" y="98" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="27" fill="#b91c1c" letter-spacing="1">KEL</text>
+        <!-- Teks MERAH PUTIH -->
+        <text x="95" y="110" font-family="Arial, sans-serif" font-weight="800" font-size="11.5" fill="#111827" letter-spacing="0.4">MERAH PUTIH</text>
+      </svg>
+    `;
+
+    // Inline SVG Default Logo Kanan: Agrinas Pangan Nusantara
+    const DEFAULT_LOGO_RIGHT_SVG = `
+      <svg viewBox="0 0 230 115" width="105" height="54" xmlns="http://www.w3.org/2000/svg">
+        <!-- Sabit Kuning Melengkung -->
+        <path d="M56 16 A42 42 0 1 0 54 96 A38 38 0 1 1 56 16 Z" fill="#f59e0b" />
+        <!-- Daun / Padi Hijau & Kuning -->
+        <path d="M48 36 C48 22, 60 16, 66 14 C65 26, 58 34, 48 36 Z" fill="#fbbf24" />
+        <path d="M44 48 C30 44, 24 34, 24 24 C36 28, 43 37, 44 48 Z" fill="#84cc16" />
+        <path d="M44 68 C29 63, 22 53, 23 42 C36 47, 43 56, 44 68 Z" fill="#84cc16" />
+        <path d="M44 88 C30 83, 24 73, 25 63 C37 68, 43 77, 44 88 Z" fill="#84cc16" />
+        <path d="M48 56 C50 42, 62 34, 72 30 C71 45, 61 53, 48 56 Z" fill="#15803d" />
+        <path d="M48 77 C50 63, 62 55, 72 51 C71 66, 61 74, 48 77 Z" fill="#15803d" />
+        <path d="M48 98 C50 84, 62 76, 72 72 C71 87, 61 95, 48 98 Z" fill="#15803d" />
+        <!-- Teks Agrinas Pangan Nusantara -->
+        <text x="82" y="42" font-family="Arial, sans-serif" font-weight="800" font-size="24" fill="#111827">Agrinas</text>
+        <text x="82" y="68" font-family="Arial, sans-serif" font-weight="800" font-size="24" fill="#111827">Pangan</text>
+        <text x="82" y="94" font-family="Arial, sans-serif" font-weight="800" font-size="24" fill="#111827">Nusantara</text>
+      </svg>
+    `;
+
+    // State Aplikasi
+    let dataBarang = JSON.parse(localStorage.getItem(STORAGE_KEY_BARANG)) || defaultBarang;
+    let dataTrx = JSON.parse(localStorage.getItem(STORAGE_KEY_TRX)) || defaultTrx;
+    let arsipStb = JSON.parse(localStorage.getItem(STORAGE_KEY_STB)) || [];
+    let profilKdkmp = Object.assign({}, defaultProfile, JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE) || '{}'));
+
+    // State Form STB
+    let stbItems = [];
+    let stbPhotos = [];
+    let tempLogoLeft = '';
+    let tempLogoRight = '';
+    let confirmCallback = null;
+
+    const STB_CONDITIONS = ['Baik', 'Rusak', 'Bocor', 'Kurang', 'Sebagian Rusak'];
+
+    // =========================================================================
+    // UTILITAS UMUM, TOAST & MODAL KONFIRMASI
+    // =========================================================================
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY_BARANG, JSON.stringify(dataBarang));
+      localStorage.setItem(STORAGE_KEY_TRX, JSON.stringify(dataTrx));
+      localStorage.setItem(STORAGE_KEY_STB, JSON.stringify(arsipStb));
+      localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(profilKdkmp));
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function getRomanMonth(monthIdx) {
+      return ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][monthIdx] || 'I';
+    }
+
+    function formatTanggalIndo(dateStr) {
+      if (!dateStr) return '-';
+      const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const p = dateStr.split('-');
+      if (p.length !== 3) return dateStr;
+      return `${parseInt(p[2], 10)} ${bulan[parseInt(p[1], 10) - 1]} ${p[0]}`;
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const color = type === 'error' ? 'bg-red-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
+      el.className = `${color} text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-lg shadow-lg pointer-events-auto transition-all duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onOk;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
+    document.getElementById('confirm-ok').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirm();
+    });
+
+    // =========================================================================
+    // PENGATURAN PROFIL & KOP KDKMP
+    // =========================================================================
+    function openProfileModal() {
+      document.getElementById('prof-desa').value = profilKdkmp.desa || '';
+      document.getElementById('prof-kecamatan').value = profilKdkmp.kecamatan || '';
+      document.getElementById('prof-kabupaten').value = profilKdkmp.kabupaten || '';
+      document.getElementById('prof-provinsi').value = profilKdkmp.provinsi || '';
+      document.getElementById('prof-alamat').value = profilKdkmp.alamat || '';
+      document.getElementById('prof-kode').value = profilKdkmp.kode || 'KDKMP';
+      document.getElementById('prof-tempat-ttd').value = profilKdkmp.tempatTtd || '';
+      tempLogoLeft = profilKdkmp.logoLeft || '';
+      tempLogoRight = profilKdkmp.logoRight || '';
+      renderProfileLogoPreviews();
+
+      const modal = document.getElementById('profile-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProfileModal() {
+      const modal = document.getElementById('profile-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderProfileLogoPreviews() {
+      const leftBox = document.getElementById('prof-preview-logo-left');
+      const rightBox = document.getElementById('prof-preview-logo-right');
+      leftBox.innerHTML = tempLogoLeft
+        ? `<img src="${tempLogoLeft}" class="max-h-full max-w-full object-contain" alt="Logo Kiri" />`
+        : DEFAULT_LOGO_LEFT_SVG;
+      rightBox.innerHTML = tempLogoRight
+        ? `<img src="${tempLogoRight}" class="max-h-full max-w-full object-contain" alt="Logo Kanan" />`
+        : DEFAULT_LOGO_RIGHT_SVG;
+    }
+
+    function handleLogoUpload(event, side) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 320, 0.85, (dataUrl) => {
+        if (side === 'left') tempLogoLeft = dataUrl;
+        else tempLogoRight = dataUrl;
+        renderProfileLogoPreviews();
+      });
+      event.target.value = '';
+    }
+
+    function resetLogo(side) {
+      if (side === 'left') tempLogoLeft = '';
+      else tempLogoRight = '';
+      renderProfileLogoPreviews();
+      showToast('Logo dikembalikan ke default.', 'info');
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      profilKdkmp = {
+        desa: document.getElementById('prof-desa').value.trim(),
+        kecamatan: document.getElementById('prof-kecamatan').value.trim(),
+        kabupaten: document.getElementById('prof-kabupaten').value.trim(),
+        provinsi: document.getElementById('prof-provinsi').value.trim(),
+        alamat: document.getElementById('prof-alamat').value.trim(),
+        kode: (document.getElementById('prof-kode').value.trim() || 'KDKMP').toUpperCase(),
+        tempatTtd: document.getElementById('prof-tempat-ttd').value.trim(),
+        logoLeft: tempLogoLeft,
+        logoRight: tempLogoRight
+      };
+      saveData();
+      applyProfileToUI();
+      closeProfileModal();
+      showToast('Profil & Kop KDKMP berhasil disimpan!');
+    }
+
+    function applyProfileToUI() {
+      const desa = profilKdkmp.desa;
+      const kec = profilKdkmp.kecamatan;
+      const kab = profilKdkmp.kabupaten;
+      const prov = profilKdkmp.provinsi;
+      const alamat = profilKdkmp.alamat;
+
+      // Update Header Subtitle
+      const locParts = [desa, kec ? `Kec. ${kec}` : '', kab].filter(Boolean);
+      document.getElementById('header-subtitle').textContent = locParts.length
+        ? `Koperasi Desa/Kelurahan Merah Putih — ${locParts.join(', ')}`
+        : 'Koperasi Desa/Kelurahan Merah Putih (Klik "Profil KDKMP" untuk mengatur identitas)';
+
+      // Update Kop Laporan Inventaris
+      document.getElementById('print-inv-kdkmp').textContent = locParts.length
+        ? `Koperasi Desa/Kelurahan Merah Putih (KDKMP) ${locParts.join(', ')}`
+        : 'Koperasi Desa/Kelurahan Merah Putih (KDKMP)';
+      document.getElementById('print-inv-address').textContent = alamat ? `Alamat: ${alamat}` : '';
+
+      // Update Kop STB
+      document.getElementById('kop-logo-left').innerHTML = profilKdkmp.logoLeft
+        ? `<img src="${profilKdkmp.logoLeft}" style="max-width: 90px; max-height: 60px; object-fit: contain;" alt="Logo Kiri" />`
+        : DEFAULT_LOGO_LEFT_SVG;
+
+      document.getElementById('kop-logo-right').innerHTML = profilKdkmp.logoRight
+        ? `<img src="${profilKdkmp.logoRight}" style="max-width: 105px; max-height: 60px; object-fit: contain;" alt="Logo Kanan" />`
+        : DEFAULT_LOGO_RIGHT_SVG;
+
+      const line2Desa = desa ? desa.toUpperCase() : '[NAMA DESA/KELURAHAN]';
+      const line2Kec = kec ? kec.toUpperCase() : '[KECAMATAN]';
+      document.getElementById('kop-line-2').textContent = `DESA/KELURAHAN ${line2Desa} — KECAMATAN ${line2Kec}`;
+
+      const line3Kab = kab ? kab.toUpperCase() : '[KABUPATEN/KOTA]';
+      const line3Prov = prov ? prov.toUpperCase() : '[PROVINSI]';
+      document.getElementById('kop-line-3').textContent = `KABUPATEN/KOTA ${line3Kab}, ${line3Prov}`;
+
+      document.getElementById('kop-line-4').textContent = `Alamat: ${alamat || '[Alamat Lengkap Kantor / Gudang]'}`;
+
+      renderStbPreview();
+    }
+
+    // =========================================================================
+    // NAVIGASI TAB
+    // =========================================================================
+    function switchTab(tab) {
+      ['dashboard', 'transaksi', 'barang', 'riwayat', 'stb'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          btn.classList.add('border-red-700', 'text-red-700');
+          btn.classList.remove('border-transparent', 'text-slate-500');
+        } else {
+          btn.classList.remove('border-red-700', 'text-red-700');
+          btn.classList.add('border-transparent', 'text-slate-500');
+        }
+      });
+      renderAll();
+      if (tab === 'stb') {
+        renderStbItemsForm();
+        renderStbPreview();
+        renderStbArchive();
+      }
+    }
+
+    // =========================================================================
+    // CRUD MASTER BARANG & TRANSAKSI (FITUR ASLI DIPERTAHANKAN)
+    // =========================================================================
+    function simpanBarang(e) {
+      e.preventDefault();
+      const id = document.getElementById('brg-id').value;
+      const item = {
+        id: id || Date.now().toString(),
+        kode: document.getElementById('brg-kode').value.trim(),
+        nama: document.getElementById('brg-nama').value.trim(),
+        kategori: document.getElementById('brg-kategori').value,
+        satuan: document.getElementById('brg-satuan').value.trim(),
+        stok: Number(document.getElementById('brg-stok').value),
+        min: Number(document.getElementById('brg-min').value),
+        harga: Number(document.getElementById('brg-harga').value || 0)
+      };
+
+      if (id) {
+        const idx = dataBarang.findIndex(b => b.id === id);
+        if (idx !== -1) dataBarang[idx] = item;
+        showToast('Data barang berhasil diperbarui.');
+      } else {
+        dataBarang.push(item);
+        showToast('Barang baru berhasil ditambahkan.');
+      }
+      saveData();
+      resetFormBarang();
+      renderAll();
+    }
+
+    function editBarang(id) {
+      const b = dataBarang.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('form-barang-title').textContent = 'Edit Data Barang';
+      document.getElementById('brg-id').value = b.id;
+      document.getElementById('brg-kode').value = b.kode;
+      document.getElementById('brg-nama').value = b.nama;
+      document.getElementById('brg-kategori').value = b.kategori;
+      document.getElementById('brg-satuan').value = b.satuan;
+      document.getElementById('brg-stok').value = b.stok;
+      document.getElementById('brg-min').value = b.min;
+      document.getElementById('brg-harga').value = b.harga;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function hapusBarang(id) {
+      openConfirm('Hapus Barang?', 'Hapus barang ini dari master data?', () => {
+        dataBarang = dataBarang.filter(b => b.id !== id);
+        saveData();
+        renderAll();
+        showToast('Barang berhasil dihapus.', 'info');
+      });
+    }
+
+    function resetFormBarang() {
+      document.getElementById('form-barang').reset();
+      document.getElementById('brg-id').value = '';
+      document.getElementById('form-barang-title').textContent = 'Tambah Barang Baru';
+    }
+
+    function simpanTransaksi(e) {
+      e.preventDefault();
+      const jenis = document.getElementById('trx-jenis').value;
+      const tanggal = document.getElementById('trx-tanggal').value;
+      const barangId = document.getElementById('trx-barang').value;
+      const jumlah = Number(document.getElementById('trx-jumlah').value);
+      const pihak = document.getElementById('trx-pihak').value.trim();
+      const pic = document.getElementById('trx-pic').value.trim();
+      const catatan = document.getElementById('trx-catatan').value.trim();
+
+      const brg = dataBarang.find(b => b.id === barangId);
+      if (!brg) return showToast('Barang tidak ditemukan.', 'error');
+
+      if (jenis === 'KELUAR' && jumlah > brg.stok) {
+        return showToast(`Stok tidak mencukupi! Stok ${brg.nama} saat ini hanya ${brg.stok} ${brg.satuan}.`, 'error');
+      }
+
+      brg.stok = jenis === 'MASUK' ? brg.stok + jumlah : brg.stok - jumlah;
+
+      dataTrx.unshift({
+        id: 'trx-' + Date.now(),
+        tanggal, jenis, barangId: brg.id, barangNama: brg.nama,
+        satuan: brg.satuan, jumlah, pihak, pic, catatan
+      });
+
+      saveData();
+      document.getElementById('form-transaksi').reset();
+      document.getElementById('trx-tanggal').value = new Date().toISOString().slice(0, 10);
+      showToast('Transaksi berhasil dicatat dan stok diperbarui.');
+      renderAll();
+    }
+
+    function hapusTransaksi(id) {
+      const trx = dataTrx.find(t => t.id === id);
+      if (!trx) return;
+      openConfirm('Hapus Riwayat Transaksi?', 'Stok barang akan dikembalikan seperti semula.', () => {
+        const brg = dataBarang.find(b => b.id === trx.barangId);
+        if (brg) {
+          brg.stok = trx.jenis === 'MASUK' ? Math.max(0, brg.stok - trx.jumlah) : brg.stok + trx.jumlah;
+        }
+        dataTrx = dataTrx.filter(t => t.id !== id);
+        saveData();
+        renderAll();
+        showToast('Transaksi dihapus dan stok dikembalikan.', 'info');
+      });
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderDropdownBarang();
+      renderBarang();
+      renderRiwayat();
+      document.getElementById('printDate').textContent = 'Dicetak pada: ' + new Date().toLocaleString('id-ID');
+    }
+
+    function renderDashboard() {
+      const totalSKU = dataBarang.length;
+      const totalStok = dataBarang.reduce((acc, b) => acc + Number(b.stok), 0);
+      const totalAset = dataBarang.reduce((acc, b) => acc + (Number(b.stok) * Number(b.harga || 0)), 0);
+      const totalMasuk = dataTrx.filter(t => t.jenis === 'MASUK').reduce((acc, t) => acc + Number(t.jumlah), 0);
+      const totalKeluar = dataTrx.filter(t => t.jenis === 'KELUAR').reduce((acc, t) => acc + Number(t.jumlah), 0);
+
+      document.getElementById('kpi-sku').textContent = totalSKU;
+      document.getElementById('kpi-total-stok').textContent = `Total ${totalStok.toLocaleString('id-ID')} unit tersimpan`;
+      document.getElementById('kpi-masuk').textContent = totalMasuk.toLocaleString('id-ID');
+      document.getElementById('kpi-keluar').textContent = totalKeluar.toLocaleString('id-ID');
+      document.getElementById('kpi-aset').textContent = formatRupiah(totalAset);
+
+      const lowStock = dataBarang.filter(b => b.stok <= b.min);
+      document.getElementById('badge-low-stock').textContent = `${lowStock.length} Barang`;
+      document.getElementById('table-low-stock').innerHTML = lowStock.length === 0
+        ? `<tr><td colspan="6" class="px-5 py-6 text-center text-slate-400">Semua stok barang dalam kondisi aman.</td></tr>`
+        : lowStock.map(b => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 font-mono text-xs">${escapeHTML(b.kode)}</td>
+            <td class="px-5 py-3 font-medium">${escapeHTML(b.nama)}</td>
+            <td class="px-5 py-3 text-slate-600">${escapeHTML(b.kategori)}</td>
+            <td class="px-5 py-3 text-right font-bold text-rose-600">${b.stok} ${escapeHTML(b.satuan)}</td>
+            <td class="px-5 py-3 text-right text-slate-500">${b.min} ${escapeHTML(b.satuan)}</td>
+            <td class="px-5 py-3 text-center">
+              <span class="px-2 py-0.5 text-xs font-semibold rounded-full ${b.stok === 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}">
+                ${b.stok === 0 ? 'Habis' : 'Menipis'}
+              </span>
+            </td>
+          </tr>`).join('');
+
+      const recent = dataTrx.slice(0, 5);
+      document.getElementById('table-recent').innerHTML = recent.length === 0
+        ? `<tr><td colspan="6" class="px-5 py-6 text-center text-slate-400">Belum ada transaksi tercatat.</td></tr>`
+        : recent.map(t => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 whitespace-nowrap">${escapeHTML(t.tanggal)}</td>
+            <td class="px-5 py-3">
+              <span class="px-2 py-0.5 text-xs font-bold rounded-full ${t.jenis === 'MASUK' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${t.jenis}</span>
+            </td>
+            <td class="px-5 py-3 font-medium">${escapeHTML(t.barangNama)}</td>
+            <td class="px-5 py-3 text-right font-semibold">${t.jenis === 'MASUK' ? '+' : '-'}${t.jumlah} ${escapeHTML(t.satuan)}</td>
+            <td class="px-5 py-3">${escapeHTML(t.pihak)}</td>
+            <td class="px-5 py-3 text-slate-500">${escapeHTML(t.pic)}</td>
+          </tr>`).join('');
+    }
+
+    function renderDropdownBarang() {
+      const sel = document.getElementById('trx-barang');
+      const current = sel.value;
+      sel.innerHTML = `<option value="">-- Pilih Barang --</option>` +
+        dataBarang.map(b => `<option value="${b.id}">${escapeHTML(b.kode)} - ${escapeHTML(b.nama)} (Stok: ${b.stok} ${escapeHTML(b.satuan)})</option>`).join('');
+      sel.value = current;
+    }
+
+    function renderBarang() {
+      const q = (document.getElementById('search-barang')?.value || '').toLowerCase();
+      const filtered = dataBarang.filter(b =>
+        b.kode.toLowerCase().includes(q) || b.nama.toLowerCase().includes(q) || b.kategori.toLowerCase().includes(q)
+      );
+      document.getElementById('table-barang').innerHTML = filtered.length === 0
+        ? `<tr><td colspan="8" class="px-5 py-6 text-center text-slate-400">Data barang tidak ditemukan.</td></tr>`
+        : filtered.map(b => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 font-mono text-xs">${escapeHTML(b.kode)}</td>
+            <td class="px-5 py-3 font-medium">${escapeHTML(b.nama)}</td>
+            <td class="px-5 py-3 text-slate-600">${escapeHTML(b.kategori)}</td>
+            <td class="px-5 py-3 text-right font-bold ${b.stok <= b.min ? 'text-rose-600' : 'text-slate-800'}">${b.stok} ${escapeHTML(b.satuan)}</td>
+            <td class="px-5 py-3 text-right text-slate-500">${b.min}</td>
+            <td class="px-5 py-3 text-right">${formatRupiah(b.harga)}</td>
+            <td class="px-5 py-3 text-right font-medium text-blue-700">${formatRupiah(b.stok * b.harga)}</td>
+            <td class="px-5 py-3 text-center whitespace-nowrap no-print">
+              <button type="button" onclick="editBarang('${b.id}')" class="text-xs text-blue-600 hover:underline mr-2">Edit</button>
+              <button type="button" onclick="hapusBarang('${b.id}')" class="text-xs text-rose-600 hover:underline">Hapus</button>
+            </td>
+          </tr>`).join('');
+    }
+
+    function getFilteredTrx() {
+      const q = (document.getElementById('filter-cari')?.value || '').toLowerCase();
+      const jenis = document.getElementById('filter-jenis')?.value || '';
+      const dari = document.getElementById('filter-dari')?.value || '';
+      const sampai = document.getElementById('filter-sampai')?.value || '';
+
+      return dataTrx.filter(t => {
+        const matchQ = !q || t.barangNama.toLowerCase().includes(q) || t.pihak.toLowerCase().includes(q) || t.pic.toLowerCase().includes(q) || (t.catatan || '').toLowerCase().includes(q);
+        const matchJenis = !jenis || t.jenis === jenis;
+        const matchDari = !dari || t.tanggal >= dari;
+        const matchSampai = !sampai || t.tanggal <= sampai;
+        return matchQ && matchJenis && matchDari && matchSampai;
+      });
+    }
+
+    function renderRiwayat() {
+      const list = getFilteredTrx();
+      const sumMasuk = list.filter(t => t.jenis === 'MASUK').reduce((a, b) => a + Number(b.jumlah), 0);
+      const sumKeluar = list.filter(t => t.jenis === 'KELUAR').reduce((a, b) => a + Number(b.jumlah), 0);
+      document.getElementById('rekap-masuk').textContent = sumMasuk.toLocaleString('id-ID');
+      document.getElementById('rekap-keluar').textContent = sumKeluar.toLocaleString('id-ID');
+
+      document.getElementById('table-riwayat').innerHTML = list.length === 0
+        ? `<tr><td colspan="8" class="px-5 py-6 text-center text-slate-400">Tidak ada transaksi sesuai filter.</td></tr>`
+        : list.map(t => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 whitespace-nowrap">${escapeHTML(t.tanggal)}</td>
+            <td class="px-5 py-3">
+              <span class="px-2 py-0.5 text-xs font-bold rounded-full ${t.jenis === 'MASUK' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${t.jenis}</span>
+            </td>
+            <td class="px-5 py-3 font-medium">${escapeHTML(t.barangNama)}</td>
+            <td class="px-5 py-3 text-right font-semibold">${t.jenis === 'MASUK' ? '+' : '-'}${t.jumlah} ${escapeHTML(t.satuan)}</td>
+            <td class="px-5 py-3">${escapeHTML(t.pihak)}</td>
+            <td class="px-5 py-3 text-slate-500">${escapeHTML(t.catatan || '-')}</td>
+            <td class="px-5 py-3 text-slate-600">${escapeHTML(t.pic)}</td>
+            <td class="px-5 py-3 text-center no-print">
+              <button type="button" onclick="hapusTransaksi('${t.id}')" class="text-xs text-rose-600 hover:underline">Hapus</button>
+            </td>
+          </tr>`).join('');
+    }
+
+    function resetFilter() {
+      document.getElementById('filter-cari').value = '';
+      document.getElementById('filter-jenis').value = '';
+      document.getElementById('filter-dari').value = '';
+      document.getElementById('filter-sampai').value = '';
+      renderRiwayat();
+    }
+
+    function exportCSV() {
+      const rows = [['Tanggal', 'Jenis', 'Nama Barang', 'Jumlah', 'Satuan', 'Supplier/Tujuan', 'Catatan', 'Petugas']];
+      getFilteredTrx().forEach(t => {
+        rows.push([t.tanggal, t.jenis, t.barangNama, t.jumlah, t.satuan, t.pihak, t.catatan || '', t.pic]);
+      });
+      const csvContent = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rekap-barang-kdkmp-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Export CSV Inventaris berhasil!');
+    }
+
+    function backupJSON() {
+      const payload = {
+        barang: dataBarang,
+        transaksi: dataTrx,
+        arsipStb: arsipStb,
+        profilKdkmp: profilKdkmp,
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-kdkmp-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON berhasil diunduh!');
+    }
+
+    function restoreJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.barang) && Array.isArray(parsed.transaksi)) {
+            dataBarang = parsed.barang;
+            dataTrx = parsed.transaksi;
+            if (Array.isArray(parsed.arsipStb)) arsipStb = parsed.arsipStb;
+            if (parsed.profilKdkmp && typeof parsed.profilKdkmp === 'object') {
+              profilKdkmp = Object.assign({}, defaultProfile, parsed.profilKdkmp);
+            }
+            saveData();
+            applyProfileToUI();
+            renderAll();
+            renderStbArchive();
+            showToast('Data berhasil dipulihkan!');
+          } else {
+            showToast('Format file backup tidak valid.', 'error');
+          }
+        } catch {
+          showToast('Gagal membaca file JSON.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function printInventoryReport() {
+      document.body.classList.remove('printing-stb');
+      window.print();
+    }
+
+    // =========================================================================
+    // TAB 5: SURAT TERIMA BARANG (STB)
+    // =========================================================================
+    function generateStbNumber() {
+      const urut = String(arsipStb.length + 1).padStart(3, '0');
+      const kode = (profilKdkmp.kode || 'KDKMP').toUpperCase();
+      const now = new Date();
+      return `${urut}/STB/${kode}/${getRomanMonth(now.getMonth())}/${now.getFullYear()}`;
+    }
+
+    function setStbDefaultDateTime() {
+      const now = new Date();
+      document.getElementById('stb-tanggal').value = now.toISOString().slice(0, 10);
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('stb-jam').value = `${hh}:${mm}`;
+    }
+
+    function toggleSenderSignField() {
+      const checked = document.getElementById('stb-show-sender').checked;
+      document.getElementById('stb-sender-field-wrap').classList.toggle('hidden', !checked);
+    }
+
+    function addStbItem(preset = {}) {
+      stbItems.push({
+        barangId: preset.barangId || '',
+        nama: preset.nama || '',
+        qtyKirim: preset.qtyKirim !== undefined ? preset.qtyKirim : 1,
+        qtyTerima: preset.qtyTerima !== undefined ? preset.qtyTerima : 1,
+        satuan: preset.satuan || 'Sak',
+        kondisi: preset.kondisi || 'Baik',
+        keterangan: preset.keterangan || ''
+      });
+      renderStbItemsForm();
+      renderStbPreview();
+    }
+
+    function quickAddStbItem(nama, satuan) {
+      const matched = dataBarang.find(b => b.nama.toLowerCase() === nama.toLowerCase());
+      const barangId = matched ? matched.id : '';
+      if (stbItems.length === 1 && !stbItems[0].nama.trim()) {
+        stbItems[0].barangId = barangId;
+        stbItems[0].nama = nama;
+        stbItems[0].satuan = satuan;
+        renderStbItemsForm();
+        renderStbPreview();
+      } else {
+        addStbItem({ barangId, nama, satuan, qtyKirim: 10, qtyTerima: 10, kondisi: 'Baik', keterangan: '' });
+      }
+      showToast(`"${nama}" ditambahkan ke STB.`, 'info');
+    }
+
+    function removeStbItem(idx) {
+      if (stbItems.length <= 1) return showToast('Minimal 1 baris barang.', 'error');
+      stbItems.splice(idx, 1);
+      renderStbItemsForm();
+      renderStbPreview();
+    }
+
+    function selectMasterBarangForStb(idx, barangId) {
+      if (!stbItems[idx]) return;
+      stbItems[idx].barangId = barangId;
+      if (barangId) {
+        const b = dataBarang.find(x => x.id === barangId);
+        if (b) {
+          stbItems[idx].nama = b.nama;
+          stbItems[idx].satuan = b.satuan;
+        }
+      }
+      renderStbItemsForm();
+      renderStbPreview();
+    }
+
+    function updateStbItem(idx, field, value) {
+      if (!stbItems[idx]) return;
+      if (field === 'qtyKirim' || field === 'qtyTerima') {
+        const n = parseFloat(value);
+        stbItems[idx][field] = isNaN(n) || n < 0 ? 0 : n;
+      } else {
+        stbItems[idx][field] = value;
+      }
+      renderStbPreview();
+    }
+
+    function renderStbItemsForm() {
+      const container = document.getElementById('stb-items-container');
+      container.innerHTML = stbItems.map((it, idx) => `
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">Barang #${idx + 1}</span>
+            <button type="button" onclick="removeStbItem(${idx})" class="text-xs text-rose-600 hover:underline">Hapus</button>
+          </div>
+          <select onchange="selectMasterBarangForStb(${idx}, this.value)" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="">-- Pilih dari Master Barang (atau ketik manual di bawah) --</option>
+            ${dataBarang.map(b => `<option value="${b.id}" ${it.barangId === b.id ? 'selected' : ''}>${escapeHTML(b.kode)} - ${escapeHTML(b.nama)} (${escapeHTML(b.satuan)})</option>`).join('')}
+          </select>
+          <div class="grid grid-cols-12 gap-2">
+            <div class="col-span-8">
+              <input type="text" value="${escapeHTML(it.nama)}" oninput="updateStbItem(${idx}, 'nama', this.value)" placeholder="Nama Barang" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
+            </div>
+            <div class="col-span-4">
+              <input type="text" value="${escapeHTML(it.satuan)}" oninput="updateStbItem(${idx}, 'satuan', this.value)" placeholder="Satuan" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
+            </div>
+            <div class="col-span-4">
+              <label class="block text-[10px] text-slate-500 mb-0.5">Jml Kirim (DO)</label>
+              <input type="number" min="0" step="any" value="${it.qtyKirim}" oninput="updateStbItem(${idx}, 'qtyKirim', this.value)" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs" />
+            </div>
+            <div class="col-span-4">
+              <label class="block text-[10px] text-slate-500 mb-0.5">Jml Terima</label>
+              <input type="number" min="0" step="any" value="${it.qtyTerima}" oninput="updateStbItem(${idx}, 'qtyTerima', this.value)" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs" />
+            </div>
+            <div class="col-span-4">
+              <label class="block text-[10px] text-slate-500 mb-0.5">Kondisi</label>
+              <select onchange="updateStbItem(${idx}, 'kondisi', this.value)" class="w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1 text-xs">
+                ${STB_CONDITIONS.map(c => `<option value="${c}" ${it.kondisi === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="col-span-12">
+              <input type="text" value="${escapeHTML(it.keterangan)}" oninput="updateStbItem(${idx}, 'keterangan', this.value)" placeholder="Keterangan (mis. Segel utuh / 1 bocor)" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Kompresi & Upload Foto STB (Maks 2)
+    function compressImageFile(file, maxWidth, quality, cb) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          cb(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleStbPhotoUpload(event) {
+      const files = Array.from(event.target.files || []);
+      const slots = 2 - stbPhotos.length;
+      if (slots <= 0) {
+        showToast('Maksimal 2 foto bukti penerimaan.', 'error');
+        event.target.value = '';
+        return;
+      }
+      files.slice(0, slots).forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        compressImageFile(file, 700, 0.72, dataUrl => {
+          stbPhotos.push(dataUrl);
+          renderStbPhotosForm();
+          renderStbPreview();
+        });
+      });
+      event.target.value = '';
+    }
+
+    function removeStbPhoto(idx) {
+      stbPhotos.splice(idx, 1);
+      renderStbPhotosForm();
+      renderStbPreview();
+    }
+
+    function renderStbPhotosForm() {
+      document.getElementById('stb-photos-form').innerHTML = stbPhotos.map((src, idx) => `
+        <div class="relative rounded-lg overflow-hidden border border-slate-200 aspect-video bg-slate-100">
+          <img src="${src}" class="w-full h-full object-cover" alt="Bukti ${idx + 1}" />
+          <button type="button" onclick="removeStbPhoto(${idx})" class="absolute top-1 right-1 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    // Render Pratinjau A4 STB
+    function renderStbPreview() {
+      const nomor = document.getElementById('stb-nomor').value.trim() || '-';
+      const tgl = document.getElementById('stb-tanggal').value;
+      const jam = document.getElementById('stb-jam').value;
+      const supplier = document.getElementById('stb-supplier').value.trim() || '-';
+      const sj = document.getElementById('stb-sj').value.trim() || '-';
+      const nopol = document.getElementById('stb-nopol').value.trim().toUpperCase() || '-';
+      const catatan = document.getElementById('stb-catatan').value.trim() || '-';
+
+      const tglIndo = formatTanggalIndo(tgl);
+      document.getElementById('prev-stb-nomor').textContent = nomor;
+      document.getElementById('prev-stb-datetime').textContent = jam ? `${tglIndo}, ${jam} WIB` : tglIndo;
+      document.getElementById('prev-stb-supplier').textContent = supplier;
+      document.getElementById('prev-stb-sj').textContent = sj;
+      document.getElementById('prev-stb-nopol').textContent = nopol;
+      document.getElementById('prev-stb-catatan').textContent = catatan;
+
+      // Tabel Barang
+      document.getElementById('prev-stb-items').innerHTML = stbItems.map((it, idx) => {
+        const kirim = Number(it.qtyKirim) || 0;
+        const terima = Number(it.qtyTerima) || 0;
+        const selisih = terima - kirim;
+        const selisihStyle = selisih !== 0 ? 'color: #dc2626; font-weight: bold;' : 'color: #000;';
+        const selisihText = selisih > 0 ? `+${selisih}` : `${selisih}`;
+
+        return `
+          <tr>
+            <td style="border: 1px solid #000; padding: 5px 4px; text-align: center;">${idx + 1}</td>
+            <td style="border: 1px solid #000; padding: 5px 6px;">${escapeHTML(it.nama || '-')}</td>
+            <td style="border: 1px solid #000; padding: 5px 4px; text-align: center;">${kirim}</td>
+            <td style="border: 1px solid #000; padding: 5px 4px; text-align: center; font-weight: bold;">${terima}</td>
+            <td style="border: 1px solid #000; padding: 5px 4px; text-align: center; ${selisihStyle}">${selisihText}</td>
+            <td style="border: 1px solid #000; padding: 5px 4px; text-align: center;">${escapeHTML(it.satuan || '-')}</td>
+            <td style="border: 1px solid #000; padding: 5px 4px; text-align: center;">${escapeHTML(it.kondisi)}</td>
+            <td style="border: 1px solid #000; padding: 5px 6px;">${escapeHTML(it.keterangan || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Render Tanda Tangan Bersih (TANPA jabatan/peran)
+      const showSender = document.getElementById('stb-show-sender').checked;
+      const namaPenyerah = document.getElementById('stb-ttd-penyerah').value.trim();
+      const namaPenerima = document.getElementById('stb-ttd-penerima').value.trim();
+      const namaMengetahui = document.getElementById('stb-ttd-mengetahui').value.trim();
+
+      const tempat = profilKdkmp.tempatTtd || profilKdkmp.desa || '......................';
+      const dispPenyerah = namaPenyerah ? `( ${escapeHTML(namaPenyerah)} )` : '( ............................ )';
+      const dispPenerima = namaPenerima ? `( ${escapeHTML(namaPenerima)} )` : '( ............................ )';
+      const dispMengetahui = namaMengetahui ? `( ${escapeHTML(namaMengetahui)} )` : '( ............................ )';
+
+      const sigContainer = document.getElementById('prev-stb-signatures');
+      if (showSender) {
+        sigContainer.innerHTML = `
+          <table style="width: 100%; border-collapse: collapse; text-align: center;">
+            <tr>
+              <td style="width: 33.3%; vertical-align: top; padding: 0 6px;">
+                <div style="height: 20px;"></div>
+                <div>Yang Menyerahkan,</div>
+                <div style="height: 64px;"></div>
+                <div style="font-weight: bold;">${dispPenyerah}</div>
+              </td>
+              <td style="width: 33.3%; vertical-align: top; padding: 0 6px;">
+                <div style="height: 20px;"></div>
+                <div>Yang Menerima,</div>
+                <div style="height: 64px;"></div>
+                <div style="font-weight: bold;">${dispPenerima}</div>
+              </td>
+              <td style="width: 33.3%; vertical-align: top; padding: 0 6px;">
+                <div>${escapeHTML(tempat)}, ${tglIndo}</div>
+                <div>Mengetahui,</div>
+                <div style="height: 64px;"></div>
+                <div style="font-weight: bold;">${dispMengetahui}</div>
+              </td>
+            </tr>
+          </table>
+        `;
+      } else {
+        sigContainer.innerHTML = `
+          <table style="width: 100%; border-collapse: collapse; text-align: center;">
+            <tr>
+              <td style="width: 50%; vertical-align: top; padding: 0 12px;">
+                <div style="height: 20px;"></div>
+                <div>Yang Menerima,</div>
+                <div style="height: 64px;"></div>
+                <div style="font-weight: bold;">${dispPenerima}</div>
+              </td>
+              <td style="width: 50%; vertical-align: top; padding: 0 12px;">
+                <div>${escapeHTML(tempat)}, ${tglIndo}</div>
+                <div>Mengetahui,</div>
+                <div style="height: 64px;"></div>
+                <div style="font-weight: bold;">${dispMengetahui}</div>
+              </td>
+            </tr>
+          </table>
+        `;
+      }
+
+      // Render Foto Lampiran
+      const photoSec = document.getElementById('prev-stb-photo-section');
+      const photoGrid = document.getElementById('prev-stb-photo-grid');
+      if (stbPhotos.length > 0) {
+        photoSec.style.display = 'block';
+        photoGrid.innerHTML = stbPhotos.map((src, idx) => `
+          <div style="border: 1px solid #000; padding: 4px; text-align: center;">
+            <img src="${src}" style="width: 100%; height: 130px; object-fit: cover; display: block;" alt="Bukti ${idx + 1}" />
+            <div style="font-size: 8.5pt; margin-top: 3px;">Foto Bukti Penerimaan ${idx + 1}</div>
+          </div>
+        `).join('');
+      } else {
+        photoSec.style.display = 'none';
+        photoGrid.innerHTML = '';
+      }
+    }
+
+    // Simpan STB & Integrasi Otomatis ke Inventaris
+    function saveStbArchive(silent = false) {
+      const record = {
+        id: 'stb-' + Date.now(),
+        nomor: document.getElementById('stb-nomor').value.trim(),
+        tanggal: document.getElementById('stb-tanggal').value,
+        jam: document.getElementById('stb-jam').value,
+        supplier: document.getElementById('stb-supplier').value.trim() || 'Tanpa Nama Pengirim',
+        sj: document.getElementById('stb-sj').value.trim(),
+        nopol: document.getElementById('stb-nopol').value.trim().toUpperCase(),
+        catatan: document.getElementById('stb-catatan').value.trim(),
+        showSender: document.getElementById('stb-show-sender').checked,
+        ttdPenyerah: document.getElementById('stb-ttd-penyerah').value.trim(),
+        ttdPenerima: document.getElementById('stb-ttd-penerima').value.trim(),
+        ttdMengetahui: document.getElementById('stb-ttd-mengetahui').value.trim(),
+        items: JSON.parse(JSON.stringify(stbItems)),
+        photos: JSON.parse(JSON.stringify(stbPhotos))
+      };
+
+      const existingIdx = arsipStb.findIndex(x => x.nomor === record.nomor && record.nomor !== '');
+      const isNewRecord = existingIdx === -1;
+
+      if (!isNewRecord) {
+        record.id = arsipStb[existingIdx].id;
+        arsipStb[existingIdx] = record;
+      } else {
+        arsipStb.unshift(record);
+      }
+
+      // Sinkronisasi ke Inventaris jika dicentang & dokumen baru
+      let syncedCount = 0;
+      if (isNewRecord && document.getElementById('stb-sync-inventory').checked) {
+        record.items.forEach(it => {
+          const qty = Number(it.qtyTerima) || 0;
+          if (qty <= 0) return;
+          const brg = dataBarang.find(b =>
+            (it.barangId && b.id === it.barangId) ||
+            b.nama.toLowerCase() === (it.nama || '').trim().toLowerCase()
+          );
+          if (brg) {
+            brg.stok += qty;
+            dataTrx.unshift({
+              id: 'trx-stb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              tanggal: record.tanggal || new Date().toISOString().slice(0, 10),
+              jenis: 'MASUK',
+              barangId: brg.id,
+              barangNama: brg.nama,
+              satuan: brg.satuan,
+              jumlah: qty,
+              pihak: record.supplier,
+              pic: record.ttdPenerima || 'Penerima STB',
+              catatan: `STB ${record.nomor}${record.sj ? ' (SJ: ' + record.sj + ')' : ''}`
+            });
+            syncedCount++;
+          }
+        });
+      }
+
+      saveData();
+      renderAll();
+      renderStbArchive();
+
+      if (!silent) {
+        const extra = syncedCount > 0 ? ` & ${syncedCount} barang masuk ke Inventaris!` : '';
+        showToast(`STB berhasil disimpan ke arsip${extra}`);
+      }
+    }
+
+    function printStbDocument() {
+      document.body.classList.add('printing-stb');
+      const cleanup = () => document.body.classList.remove('printing-stb');
+      window.addEventListener('afterprint', cleanup, { once: true });
+      window.print();
+      setTimeout(cleanup, 1000);
+    }
+
+    function loadStbArchive(id, autoPrint = false) {
+      const rec = arsipStb.find(x => x.id === id);
+      if (!rec) return;
+      document.getElementById('stb-nomor').value = rec.nomor || '';
+      document.getElementById('stb-tanggal').value = rec.tanggal || '';
+      document.getElementById('stb-jam').value = rec.jam || '';
+      document.getElementById('stb-supplier').value = rec.supplier || '';
+      document.getElementById('stb-sj').value = rec.sj || '';
+      document.getElementById('stb-nopol').value = rec.nopol || '';
+      document.getElementById('stb-catatan').value = rec.catatan || '';
+      document.getElementById('stb-show-sender').checked = !!rec.showSender;
+      toggleSenderSignField();
+      document.getElementById('stb-ttd-penyerah').value = rec.ttdPenyerah || '';
+      document.getElementById('stb-ttd-penerima').value = rec.ttdPenerima || '';
+      document.getElementById('stb-ttd-mengetahui').value = rec.ttdMengetahui || '';
+      stbItems = JSON.parse(JSON.stringify(rec.items || []));
+      stbPhotos = JSON.parse(JSON.stringify(rec.photos || []));
+
+      renderStbItemsForm();
+      renderStbPhotosForm();
+      renderStbPreview();
+      if (autoPrint) {
+        setTimeout(() => printStbDocument(), 150);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(`Arsip ${rec.nomor} dimuat.`, 'info');
+      }
+    }
+
+    function deleteStbArchive(id) {
+      openConfirm('Hapus Arsip STB?', 'Dokumen STB akan dihapus dari arsip perangkat ini.', () => {
+        arsipStb = arsipStb.filter(x => x.id !== id);
+        saveData();
+        renderStbArchive();
+        showToast('Arsip STB dihapus.', 'info');
+      });
+    }
+
+    function renderStbArchive() {
+      const tbody = document.getElementById('table-stb-archive');
+      if (!arsipStb.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-3 py-6 text-center text-slate-400">Belum ada arsip STB tersimpan.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = arsipStb.map(rec => {
+        const ringkasan = (rec.items || []).map(i => `${i.nama} (${i.qtyTerima} ${i.satuan})`).join(', ');
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-semibold whitespace-nowrap">${escapeHTML(rec.nomor)}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap text-slate-600">${formatTanggalIndo(rec.tanggal)}</td>
+            <td class="px-3 py-2.5">${escapeHTML(rec.supplier)}</td>
+            <td class="px-3 py-2.5 text-slate-600 max-w-xs truncate" title="${escapeHTML(ringkasan)}">${escapeHTML(ringkasan || '-')}</td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-1.5">
+              <button type="button" onclick="loadStbArchive('${rec.id}', false)" class="text-blue-600 hover:underline font-medium">Muat</button>
+              <button type="button" onclick="loadStbArchive('${rec.id}', true)" class="text-emerald-700 hover:underline font-medium">Cetak</button>
+              <button type="button" onclick="deleteStbArchive('${rec.id}')" class="text-rose-600 hover:underline font-medium">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportStbArchiveCSV() {
+      if (!arsipStb.length) return showToast('Belum ada arsip STB untuk diekspor.', 'error');
+      const rows = [['No. STB', 'Tanggal', 'Jam', 'Supplier', 'No. SJ', 'No. Polisi', 'Nama Barang', 'Jml Kirim', 'Jml Terima', 'Selisih', 'Satuan', 'Kondisi', 'Keterangan', 'Penerima']];
+      arsipStb.forEach(rec => {
+        (rec.items || []).forEach(it => {
+          const selisih = (Number(it.qtyTerima) || 0) - (Number(it.qtyKirim) || 0);
+          rows.push([rec.nomor, rec.tanggal, rec.jam, rec.supplier, rec.sj, rec.nopol, it.nama, it.qtyKirim, it.qtyTerima, selisih, it.satuan, it.kondisi, it.keterangan, rec.ttdPenerima]);
+        });
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `arsip-stb-kdkmp-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Arsip STB (CSV) berhasil diekspor!');
+    }
+
+    function confirmResetStb() {
+      openConfirm('Reset Form STB?', 'Semua isian STB saat ini akan dikosongkan dan nomor baru dibuat.', resetStbForm);
+    }
+
+    function resetStbForm() {
+      document.getElementById('stb-nomor').value = generateStbNumber();
+      setStbDefaultDateTime();
+      document.getElementById('stb-supplier').value = '';
+      document.getElementById('stb-sj').value = '';
+      document.getElementById('stb-nopol').value = '';
+      document.getElementById('stb-catatan').value = '';
+      document.getElementById('stb-show-sender').checked = false;
+      toggleSenderSignField();
+      document.getElementById('stb-ttd-penyerah').value = '';
+      stbPhotos = [];
+      stbItems = [];
+      addStbItem({ barangId: '4', nama: 'LPG 3 Kg', qtyKirim: 50, qtyTerima: 50, satuan: 'Tabung', kondisi: 'Baik', keterangan: 'Segel utuh' });
+      renderStbPhotosForm();
+      renderStbPreview();
+    }
+
+    // =========================================================================
+    // INISIALISASI AWAL
+    // =========================================================================
+    document.getElementById('trx-tanggal').value = new Date().toISOString().slice(0, 10);
+    applyProfileToUI();
+    renderAll();
+    resetStbForm();
+    renderStbArchive();
+  </script>
+</body>
+</html>
