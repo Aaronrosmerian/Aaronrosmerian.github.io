@@ -2,7 +2,7 @@
 <html lang="id" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ChromaStudio — Editor Warna & Foto</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -32,7 +32,6 @@
         }
     </script>
     <style>
-        /* Custom Scrollbar & Range Slider Styling */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -61,8 +60,8 @@
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 16px;
-            height: 16px;
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
             background: #6366f1;
             cursor: pointer;
@@ -71,11 +70,10 @@
             transition: transform 0.15s ease, background-color 0.15s ease;
         }
         input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.18);
+            transform: scale(1.15);
             background: #818cf8;
         }
 
-        /* Checkerboard background for transparent canvas */
         .bg-checkerboard {
             background-color: #0d0e15;
             background-image: 
@@ -91,63 +89,72 @@
 <body class="bg-studio-950 text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white min-h-screen flex flex-col overflow-x-hidden">
 
     <!-- Top Navigation Bar -->
-    <header class="h-16 bg-studio-900/90 backdrop-blur-md border-b border-studio-700/70 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-30">
+    <header class="h-16 bg-studio-900/90 backdrop-blur-md border-b border-studio-700/70 px-3 sm:px-6 flex items-center justify-between sticky top-0 z-30">
         <!-- Brand -->
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-                <i class="ph-fill ph-palette text-2xl text-white"></i>
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+                <i class="ph-fill ph-palette text-xl sm:text-2xl text-white"></i>
             </div>
             <div>
-                <h1 class="font-bold text-base sm:text-lg tracking-tight flex items-center gap-2">
+                <h1 class="font-bold text-sm sm:text-lg tracking-tight flex items-center gap-1.5">
                     ChromaStudio
-                    <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Pro</span>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Pro</span>
                 </h1>
-                <p class="text-xs text-slate-400 hidden sm:block">Editor Warna & Transformasi Foto Digital</p>
+                <p class="text-[11px] text-slate-400 hidden sm:block">Editor Warna & Transformasi Foto Digital</p>
             </div>
         </div>
 
         <!-- Quick Actions -->
-        <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+            <!-- Undo / Redo -->
+            <div class="flex items-center bg-studio-800 rounded-lg border border-studio-700 p-0.5">
+                <button id="undoBtn" disabled class="p-1.5 rounded-md text-slate-300 hover:bg-studio-700 disabled:opacity-35 disabled:pointer-events-none transition" title="Undo">
+                    <i class="ph-bold ph-arrow-u-up-left text-sm sm:text-base"></i>
+                </button>
+                <button id="redoBtn" disabled class="p-1.5 rounded-md text-slate-300 hover:bg-studio-700 disabled:opacity-35 disabled:pointer-events-none transition" title="Redo">
+                    <i class="ph-bold ph-arrow-u-up-right text-sm sm:text-base"></i>
+                </button>
+            </div>
+
             <!-- Upload Button -->
-            <label for="fileInput" class="cursor-pointer px-3 py-2 rounded-lg bg-studio-800 hover:bg-studio-700 border border-studio-700 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-2 transition">
+            <label for="fileInput" class="cursor-pointer px-2.5 sm:px-3 py-2 rounded-lg bg-studio-800 hover:bg-studio-700 border border-studio-700 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5 transition">
                 <i class="ph ph-upload-simple text-base text-indigo-400"></i>
-                <span class="hidden md:inline">Unggah Foto</span>
+                <span class="hidden md:inline">Unggah</span>
             </label>
             <input id="fileInput" type="file" accept="image/*" class="hidden">
 
             <!-- Sample Presets Dropdown Trigger -->
             <div class="relative" id="sampleDropdownContainer">
-                <button id="sampleBtn" class="px-3 py-2 rounded-lg bg-studio-800 hover:bg-studio-700 border border-studio-700 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5 transition">
+                <button id="sampleBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-lg bg-studio-800 hover:bg-studio-700 border border-studio-700 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5 transition">
                     <i class="ph ph-images text-base text-emerald-400"></i>
-                    <span class="hidden md:inline">Gambar Contoh</span>
+                    <span class="hidden md:inline">Contoh</span>
                     <i class="ph ph-caret-down text-xs text-slate-400"></i>
                 </button>
-                <!-- Dropdown Menu -->
                 <div id="sampleMenu" class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-studio-900 border border-studio-700 shadow-2xl py-1.5 z-50">
                     <div class="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pilih Gambar Contoh</div>
-                    <button onclick="loadSampleImage('portrait')" class="w-full px-3 py-2 text-left text-xs sm:text-sm hover:bg-studio-800 flex items-center gap-2.5 text-slate-200">
+                    <button type="button" onclick="loadSampleImage('portrait')" class="w-full px-3 py-2 text-left text-xs sm:text-sm hover:bg-studio-800 flex items-center gap-2.5 text-slate-200">
                         <i class="ph ph-user-focus text-indigo-400"></i> Potret Neon
                     </button>
-                    <button onclick="loadSampleImage('nature')" class="w-full px-3 py-2 text-left text-xs sm:text-sm hover:bg-studio-800 flex items-center gap-2.5 text-slate-200">
+                    <button type="button" onclick="loadSampleImage('nature')" class="w-full px-3 py-2 text-left text-xs sm:text-sm hover:bg-studio-800 flex items-center gap-2.5 text-slate-200">
                         <i class="ph ph-mountains text-emerald-400"></i> Alam Pegunungan
                     </button>
-                    <button onclick="loadSampleImage('cybercity')" class="w-full px-3 py-2 text-left text-xs sm:text-sm hover:bg-studio-800 flex items-center gap-2.5 text-slate-200">
+                    <button type="button" onclick="loadSampleImage('cybercity')" class="w-full px-3 py-2 text-left text-xs sm:text-sm hover:bg-studio-800 flex items-center gap-2.5 text-slate-200">
                         <i class="ph ph-buildings text-pink-400"></i> Kota Malam
                     </button>
-                    <button onclick="loadSampleImage('vintagecar')" class="w-full px-3 py-2 text-left text-xs sm:text-sm hover:bg-studio-800 flex items-center gap-2.5 text-slate-200">
+                    <button type="button" onclick="loadSampleImage('vintagecar')" class="w-full px-3 py-2 text-left text-xs sm:text-sm hover:bg-studio-800 flex items-center gap-2.5 text-slate-200">
                         <i class="ph ph-car-profile text-amber-400"></i> Mobil Klasik
                     </button>
                 </div>
             </div>
 
             <!-- Reset All -->
-            <button id="resetAllBtn" class="px-3 py-2 rounded-lg bg-studio-800 hover:bg-rose-950/60 hover:border-rose-700/60 border border-studio-700 text-xs sm:text-sm font-medium text-slate-300 hover:text-rose-200 flex items-center gap-1.5 transition" title="Reset Semua Pengaturan">
+            <button id="resetAllBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-lg bg-studio-800 hover:bg-rose-950/60 hover:border-rose-700/60 border border-studio-700 text-xs sm:text-sm font-medium text-slate-300 hover:text-rose-200 flex items-center gap-1.5 transition" title="Reset Semua Pengaturan">
                 <i class="ph ph-arrow-counter-clockwise text-base text-rose-400"></i>
                 <span class="hidden sm:inline">Reset</span>
             </button>
 
             <!-- Download Modal Trigger -->
-            <button id="openExportModalBtn" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 flex items-center gap-2 transition">
+            <button id="openExportModalBtn" type="button" class="px-3 sm:px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 flex items-center gap-1.5 transition">
                 <i class="ph-bold ph-download-simple text-base"></i>
                 <span>Unduh</span>
             </button>
@@ -158,7 +165,7 @@
     <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
         
         <!-- Left / Center Canvas Preview Area -->
-        <section class="flex-1 flex flex-col bg-checkerboard relative min-h-[380px] lg:min-h-0 select-none overflow-hidden" id="dropZone">
+        <section class="flex-1 flex flex-col bg-checkerboard relative min-h-[360px] lg:min-h-0 select-none overflow-hidden" id="dropZone">
             
             <!-- Drag & Drop Overlay -->
             <div id="dragOverlay" class="hidden absolute inset-0 bg-indigo-950/80 backdrop-blur-sm border-2 border-dashed border-indigo-400 z-30 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
@@ -166,22 +173,22 @@
                     <i class="ph-fill ph-cloud-arrow-up text-4xl"></i>
                 </div>
                 <p class="text-lg font-bold text-white">Lepaskan file gambar di sini</p>
-                <p class="text-sm text-indigo-200">Mendukung format JPG, PNG, WEBP, dan SVG</p>
+                <p class="text-sm text-indigo-200">Mendukung format JPG, PNG, WEBP, dan HEIC/SVG</p>
             </div>
 
-            <!-- Top Floating Info Bar (Resolution, Picked Color, Eyedropper hint) -->
-            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-studio-900/80 backdrop-blur-md border-b border-studio-800 text-xs z-10">
-                <div class="flex items-center gap-3">
-                    <span id="imageDimensions" class="px-2.5 py-1 rounded-md bg-studio-800 text-slate-300 font-mono">Memuat...</span>
-                    <span id="activePresetBadge" class="px-2.5 py-1 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-medium">Filter: Normal</span>
+            <!-- Top Floating Info Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-studio-900/80 backdrop-blur-md border-b border-studio-800 text-xs z-10">
+                <div class="flex items-center gap-2">
+                    <span id="imageDimensions" class="px-2 py-1 rounded-md bg-studio-800 text-slate-300 font-mono text-[11px]">Memuat...</span>
+                    <span id="activePresetBadge" class="px-2 py-1 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-medium text-[11px]">Filter: Normal</span>
                 </div>
 
                 <!-- Eyedropper / Color Inspector -->
                 <div class="flex items-center gap-2 bg-studio-800/90 px-2.5 py-1 rounded-lg border border-studio-700">
-                    <span class="text-slate-400 hidden sm:inline"><i class="ph ph-eyedropper text-indigo-400 mr-1"></i>Klik kanvas untuk sampel warna:</span>
-                    <span id="pickedColorSwatch" class="w-4 h-4 rounded border border-white/30 inline-block bg-indigo-500"></span>
-                    <code id="pickedColorHex" class="font-mono text-slate-200 font-semibold">#6366F1</code>
-                    <button id="copyHexBtn" class="text-slate-400 hover:text-white transition" title="Salin kode HEX">
+                    <span class="text-slate-400 hidden sm:inline"><i class="ph ph-eyedropper text-indigo-400 mr-1"></i>Sampel warna:</span>
+                    <span id="pickedColorSwatch" class="w-3.5 h-3.5 rounded border border-white/30 inline-block bg-indigo-500"></span>
+                    <code id="pickedColorHex" class="font-mono text-slate-200 font-semibold text-[11px]">#6366F1</code>
+                    <button id="copyHexBtn" type="button" class="text-slate-400 hover:text-white transition" title="Salin kode HEX">
                         <i class="ph ph-copy text-sm"></i>
                     </button>
                 </div>
@@ -190,7 +197,7 @@
             <!-- Canvas Wrapper -->
             <div class="flex-1 flex items-center justify-center p-4 sm:p-8 overflow-auto relative">
                 <div class="relative inline-flex items-center justify-center shadow-2xl rounded-lg overflow-hidden border border-studio-700/60 bg-studio-950/50">
-                    <canvas id="editorCanvas" class="max-w-full max-h-[58vh] lg:max-h-[72vh] w-auto h-auto object-contain cursor-crosshair block transition-transform duration-150"></canvas>
+                    <canvas id="editorCanvas" class="max-w-full max-h-[54vh] lg:max-h-[72vh] w-auto h-auto object-contain cursor-crosshair block transition-transform duration-150"></canvas>
                     
                     <!-- Before / After Badge Indicator -->
                     <div id="beforeBadge" class="hidden absolute top-3 left-3 px-3 py-1 rounded-full bg-amber-500 text-slate-950 font-bold text-xs tracking-wide uppercase shadow-lg">
@@ -200,48 +207,51 @@
             </div>
 
             <!-- Bottom Floating Canvas Toolbar -->
-            <div class="px-4 py-3 bg-studio-900/90 backdrop-blur-md border-t border-studio-800 flex flex-wrap items-center justify-between gap-3 z-10">
+            <div class="px-4 py-2.5 bg-studio-900/90 backdrop-blur-md border-t border-studio-800 flex flex-wrap items-center justify-between gap-2 z-10">
                 <div class="flex items-center gap-2 text-xs text-slate-400">
                     <i class="ph ph-info text-indigo-400 text-base"></i>
-                    <span>Seret & lepaskan gambar langsung ke area kerja, atau geser teks di atas kanvas.</span>
+                    <span class="hidden sm:inline">Seret foto ke layar atau geser teks watermark langsung di kanvas.</span>
+                    <span class="sm:hidden">Geser teks di kanvas / ketuk untuk sampel warna.</span>
                 </div>
 
                 <div class="flex items-center gap-2 ml-auto">
-                    <!-- Randomize / Auto Magic Button -->
-                    <button id="magicEnhanceBtn" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500/20 to-pink-500/20 hover:from-amber-500/30 hover:to-pink-500/30 border border-amber-500/40 text-amber-200 text-xs font-medium flex items-center gap-1.5 transition">
+                    <button id="magicEnhanceBtn" type="button" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500/20 to-pink-500/20 hover:from-amber-500/30 hover:to-pink-500/30 border border-amber-500/40 text-amber-200 text-xs font-medium flex items-center gap-1.5 transition">
                         <i class="ph-fill ph-sparkle text-amber-400"></i>
-                        <span>Otomatis Cerah</span>
+                        <span>Auto Cerah</span>
                     </button>
 
-                    <!-- Compare Before / After Button -->
-                    <button id="compareBtn" class="px-3.5 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 active:bg-indigo-600 border border-studio-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 select-none transition">
+                    <button id="compareBtn" type="button" class="px-3 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 active:bg-indigo-600 border border-studio-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 select-none transition">
                         <i class="ph ph-split-horizontal text-base text-indigo-400"></i>
-                        <span>Tahan: Bandingkan (Asli)</span>
+                        <span>Tahan: Asli</span>
                     </button>
                 </div>
             </div>
         </section>
 
         <!-- Right Control Panel Sidebar -->
-        <aside class="w-full lg:w-[410px] xl:w-[440px] bg-studio-900 border-t lg:border-t-0 lg:border-l border-studio-700/80 flex flex-col h-auto lg:h-[calc(100vh-4rem)]">
+        <aside class="w-full lg:w-[420px] xl:w-[440px] bg-studio-900 border-t lg:border-t-0 lg:border-l border-studio-700/80 flex flex-col h-auto lg:h-[calc(100vh-4rem)]">
             
-            <!-- Navigation Tabs -->
-            <div class="grid grid-cols-4 border-b border-studio-800 bg-studio-950/40 p-1.5 gap-1">
-                <button onclick="switchTab('adjust')" id="tabBtn-adjust" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1.5 bg-indigo-600 text-white shadow transition">
+            <!-- Navigation Tabs (5 Tabs) -->
+            <div class="grid grid-cols-5 border-b border-studio-800 bg-studio-950/40 p-1.5 gap-1">
+                <button type="button" onclick="switchTab('adjust')" id="tabBtn-adjust" class="tab-btn py-2 px-1 rounded-lg text-[11px] font-semibold flex flex-col items-center justify-center gap-1 bg-indigo-600 text-white shadow transition">
                     <i class="ph-bold ph-sliders text-base"></i>
                     <span>Warna</span>
                 </button>
-                <button onclick="switchTab('presets')" id="tabBtn-presets" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-studio-800/60 transition">
+                <button type="button" onclick="switchTab('presets')" id="tabBtn-presets" class="tab-btn py-2 px-1 rounded-lg text-[11px] font-semibold flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 hover:bg-studio-800/60 transition">
                     <i class="ph-bold ph-magic-wand text-base"></i>
-                    <span>Filter & Tint</span>
+                    <span>Filter</span>
                 </button>
-                <button onclick="switchTab('transform')" id="tabBtn-transform" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-studio-800/60 transition">
+                <button type="button" onclick="switchTab('transform')" id="tabBtn-transform" class="tab-btn py-2 px-1 rounded-lg text-[11px] font-semibold flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 hover:bg-studio-800/60 transition">
                     <i class="ph-bold ph-crop text-base"></i>
-                    <span>Potong & Putar</span>
+                    <span>Potong</span>
                 </button>
-                <button onclick="switchTab('text')" id="tabBtn-text" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-studio-800/60 transition">
+                <button type="button" onclick="switchTab('frame')" id="tabBtn-frame" class="tab-btn py-2 px-1 rounded-lg text-[11px] font-semibold flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 hover:bg-studio-800/60 transition">
+                    <i class="ph-bold ph-frame-corners text-base"></i>
+                    <span>Bingkai</span>
+                </button>
+                <button type="button" onclick="switchTab('text')" id="tabBtn-text" class="tab-btn py-2 px-1 rounded-lg text-[11px] font-semibold flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 hover:bg-studio-800/60 transition">
                     <i class="ph-bold ph-text-t text-base"></i>
-                    <span>Watermark</span>
+                    <span>Teks</span>
                 </button>
             </div>
 
@@ -250,7 +260,6 @@
 
                 <!-- TAB 1: WARNA & PENCAHAYAAN -->
                 <div id="tabContent-adjust" class="space-y-5">
-                    
                     <!-- Live RGB Histogram Card -->
                     <div class="p-3.5 rounded-xl bg-studio-950/70 border border-studio-800 space-y-2">
                         <div class="flex items-center justify-between text-xs">
@@ -259,7 +268,7 @@
                             </span>
                             <span class="text-[11px] text-slate-400">Real-time</span>
                         </div>
-                        <canvas id="histogramCanvas" width="320" height="70" class="w-full h-16 rounded-lg bg-studio-900 border border-studio-800/80"></canvas>
+                        <canvas id="histogramCanvas" width="320" height="65" class="w-full h-14 rounded-lg bg-studio-900 border border-studio-800/80"></canvas>
                     </div>
 
                     <!-- Sliders List -->
@@ -272,7 +281,7 @@
                                 </label>
                                 <div class="flex items-center gap-2">
                                     <span id="val-brightness" class="font-mono text-indigo-300">100%</span>
-                                    <button onclick="resetSingle('brightness', 100)" class="text-slate-500 hover:text-slate-300" title="Reset"><i class="ph ph-arrow-counter-clockwise"></i></button>
+                                    <button type="button" onclick="resetSingle('brightness', 100)" class="text-slate-500 hover:text-slate-300"><i class="ph ph-arrow-counter-clockwise"></i></button>
                                 </div>
                             </div>
                             <input type="range" id="ctrl-brightness" min="0" max="200" value="100">
@@ -286,7 +295,7 @@
                                 </label>
                                 <div class="flex items-center gap-2">
                                     <span id="val-contrast" class="font-mono text-indigo-300">100%</span>
-                                    <button onclick="resetSingle('contrast', 100)" class="text-slate-500 hover:text-slate-300" title="Reset"><i class="ph ph-arrow-counter-clockwise"></i></button>
+                                    <button type="button" onclick="resetSingle('contrast', 100)" class="text-slate-500 hover:text-slate-300"><i class="ph ph-arrow-counter-clockwise"></i></button>
                                 </div>
                             </div>
                             <input type="range" id="ctrl-contrast" min="0" max="200" value="100">
@@ -300,10 +309,38 @@
                                 </label>
                                 <div class="flex items-center gap-2">
                                     <span id="val-saturation" class="font-mono text-indigo-300">100%</span>
-                                    <button onclick="resetSingle('saturation', 100)" class="text-slate-500 hover:text-slate-300" title="Reset"><i class="ph ph-arrow-counter-clockwise"></i></button>
+                                    <button type="button" onclick="resetSingle('saturation', 100)" class="text-slate-500 hover:text-slate-300"><i class="ph ph-arrow-counter-clockwise"></i></button>
                                 </div>
                             </div>
                             <input type="range" id="ctrl-saturation" min="0" max="250" value="100">
+                        </div>
+
+                        <!-- Temperature (New Feature) -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label class="font-medium text-slate-300 flex items-center gap-1.5">
+                                    <i class="ph ph-thermometer text-orange-400 text-sm"></i> Suhu Warna (Warm / Cool)
+                                </label>
+                                <div class="flex items-center gap-2">
+                                    <span id="val-temperature" class="font-mono text-indigo-300">0</span>
+                                    <button type="button" onclick="resetSingle('temperature', 0)" class="text-slate-500 hover:text-slate-300"><i class="ph ph-arrow-counter-clockwise"></i></button>
+                                </div>
+                            </div>
+                            <input type="range" id="ctrl-temperature" min="-50" max="50" value="0">
+                        </div>
+
+                        <!-- Sharpen (New Feature) -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label class="font-medium text-slate-300 flex items-center gap-1.5">
+                                    <i class="ph ph-diamond text-cyan-400 text-sm"></i> Ketajaman (Sharpen)
+                                </label>
+                                <div class="flex items-center gap-2">
+                                    <span id="val-sharpen" class="font-mono text-indigo-300">0%</span>
+                                    <button type="button" onclick="resetSingle('sharpen', 0)" class="text-slate-500 hover:text-slate-300"><i class="ph ph-arrow-counter-clockwise"></i></button>
+                                </div>
+                            </div>
+                            <input type="range" id="ctrl-sharpen" min="0" max="100" value="0">
                         </div>
 
                         <!-- Hue Rotate -->
@@ -314,7 +351,7 @@
                                 </label>
                                 <div class="flex items-center gap-2">
                                     <span id="val-hue" class="font-mono text-indigo-300">0°</span>
-                                    <button onclick="resetSingle('hue', 0)" class="text-slate-500 hover:text-slate-300" title="Reset"><i class="ph ph-arrow-counter-clockwise"></i></button>
+                                    <button type="button" onclick="resetSingle('hue', 0)" class="text-slate-500 hover:text-slate-300"><i class="ph ph-arrow-counter-clockwise"></i></button>
                                 </div>
                             </div>
                             <input type="range" id="ctrl-hue" min="-180" max="180" value="0">
@@ -328,7 +365,7 @@
                                 </label>
                                 <div class="flex items-center gap-2">
                                     <span id="val-sepia" class="font-mono text-indigo-300">0%</span>
-                                    <button onclick="resetSingle('sepia', 0)" class="text-slate-500 hover:text-slate-300" title="Reset"><i class="ph ph-arrow-counter-clockwise"></i></button>
+                                    <button type="button" onclick="resetSingle('sepia', 0)" class="text-slate-500 hover:text-slate-300"><i class="ph ph-arrow-counter-clockwise"></i></button>
                                 </div>
                             </div>
                             <input type="range" id="ctrl-sepia" min="0" max="100" value="0">
@@ -342,7 +379,7 @@
                                 </label>
                                 <div class="flex items-center gap-2">
                                     <span id="val-grayscale" class="font-mono text-indigo-300">0%</span>
-                                    <button onclick="resetSingle('grayscale', 0)" class="text-slate-500 hover:text-slate-300" title="Reset"><i class="ph ph-arrow-counter-clockwise"></i></button>
+                                    <button type="button" onclick="resetSingle('grayscale', 0)" class="text-slate-500 hover:text-slate-300"><i class="ph ph-arrow-counter-clockwise"></i></button>
                                 </div>
                             </div>
                             <input type="range" id="ctrl-grayscale" min="0" max="100" value="0">
@@ -356,7 +393,7 @@
                                 </label>
                                 <div class="flex items-center gap-2">
                                     <span id="val-invert" class="font-mono text-indigo-300">0%</span>
-                                    <button onclick="resetSingle('invert', 0)" class="text-slate-500 hover:text-slate-300" title="Reset"><i class="ph ph-arrow-counter-clockwise"></i></button>
+                                    <button type="button" onclick="resetSingle('invert', 0)" class="text-slate-500 hover:text-slate-300"><i class="ph ph-arrow-counter-clockwise"></i></button>
                                 </div>
                             </div>
                             <input type="range" id="ctrl-invert" min="0" max="100" value="0">
@@ -370,7 +407,7 @@
                                 </label>
                                 <div class="flex items-center gap-2">
                                     <span id="val-blur" class="font-mono text-indigo-300">0px</span>
-                                    <button onclick="resetSingle('blur', 0)" class="text-slate-500 hover:text-slate-300" title="Reset"><i class="ph ph-arrow-counter-clockwise"></i></button>
+                                    <button type="button" onclick="resetSingle('blur', 0)" class="text-slate-500 hover:text-slate-300"><i class="ph ph-arrow-counter-clockwise"></i></button>
                                 </div>
                             </div>
                             <input type="range" id="ctrl-blur" min="0" max="20" step="0.5" value="0">
@@ -384,13 +421,13 @@
                                 </label>
                                 <div class="flex items-center gap-2">
                                     <span id="val-opacity" class="font-mono text-indigo-300">100%</span>
-                                    <button onclick="resetSingle('opacity', 100)" class="text-slate-500 hover:text-slate-300" title="Reset"><i class="ph ph-arrow-counter-clockwise"></i></button>
+                                    <button type="button" onclick="resetSingle('opacity', 100)" class="text-slate-500 hover:text-slate-300"><i class="ph ph-arrow-counter-clockwise"></i></button>
                                 </div>
                             </div>
                             <input type="range" id="ctrl-opacity" min="10" max="100" value="100">
                         </div>
 
-                        <!-- Vignette (Extra Feature) -->
+                        <!-- Vignette -->
                         <div class="space-y-1.5 pt-2 border-t border-studio-800">
                             <div class="flex justify-between text-xs">
                                 <label class="font-medium text-slate-300 flex items-center gap-1.5">
@@ -398,7 +435,7 @@
                                 </label>
                                 <div class="flex items-center gap-2">
                                     <span id="val-vignette" class="font-mono text-indigo-300">0%</span>
-                                    <button onclick="resetSingle('vignette', 0)" class="text-slate-500 hover:text-slate-300" title="Reset"><i class="ph ph-arrow-counter-clockwise"></i></button>
+                                    <button type="button" onclick="resetSingle('vignette', 0)" class="text-slate-500 hover:text-slate-300"><i class="ph ph-arrow-counter-clockwise"></i></button>
                                 </div>
                             </div>
                             <input type="range" id="ctrl-vignette" min="0" max="100" value="0">
@@ -408,55 +445,52 @@
 
                 <!-- TAB 2: FILTER PRESET & COLOR OVERLAY -->
                 <div id="tabContent-presets" class="hidden space-y-6">
-                    
-                    <!-- Preset Grid -->
                     <div class="space-y-3">
                         <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                             <i class="ph-fill ph-sparkle text-indigo-400"></i> Filter Warna Preset
                         </h3>
-                        <div class="grid grid-cols-3 gap-2.5" id="presetButtonsContainer">
-                            <!-- Generated dynamically or structured clearly -->
-                            <button onclick="applyPreset('normal')" data-preset="normal" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-indigo-500 text-left transition flex flex-col justify-between h-20">
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button type="button" onclick="applyPreset('normal')" data-preset="normal" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-indigo-500 text-left transition flex flex-col justify-between h-20">
                                 <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-slate-400 to-slate-200 block"></span>
                                 <span class="text-xs font-semibold text-white">Normal</span>
                             </button>
 
-                            <button onclick="applyPreset('vintage')" data-preset="vintage" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
+                            <button type="button" onclick="applyPreset('vintage')" data-preset="vintage" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
                                 <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-amber-700 to-yellow-300 block"></span>
                                 <span class="text-xs font-semibold text-slate-200">Vintage</span>
                             </button>
 
-                            <button onclick="applyPreset('warm')" data-preset="warm" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
+                            <button type="button" onclick="applyPreset('warm')" data-preset="warm" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
                                 <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-orange-500 to-amber-300 block"></span>
                                 <span class="text-xs font-semibold text-slate-200">Warm Senja</span>
                             </button>
 
-                            <button onclick="applyPreset('cool')" data-preset="cool" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
+                            <button type="button" onclick="applyPreset('cool')" data-preset="cool" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
                                 <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-blue-600 to-cyan-300 block"></span>
                                 <span class="text-xs font-semibold text-slate-200">Cool Dingin</span>
                             </button>
 
-                            <button onclick="applyPreset('cyberpunk')" data-preset="cyberpunk" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
+                            <button type="button" onclick="applyPreset('cyberpunk')" data-preset="cyberpunk" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
                                 <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-fuchsia-600 to-cyan-400 block"></span>
                                 <span class="text-xs font-semibold text-slate-200">Cyberpunk</span>
                             </button>
 
-                            <button onclick="applyPreset('noir')" data-preset="noir" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
+                            <button type="button" onclick="applyPreset('noir')" data-preset="noir" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
                                 <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-black via-zinc-700 to-zinc-300 block"></span>
                                 <span class="text-xs font-semibold text-slate-200">Film Noir</span>
                             </button>
 
-                            <button onclick="applyPreset('dramatic')" data-preset="dramatic" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
+                            <button type="button" onclick="applyPreset('dramatic')" data-preset="dramatic" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
                                 <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-rose-900 to-indigo-400 block"></span>
                                 <span class="text-xs font-semibold text-slate-200">Dramatic</span>
                             </button>
 
-                            <button onclick="applyPreset('emerald')" data-preset="emerald" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
+                            <button type="button" onclick="applyPreset('emerald')" data-preset="emerald" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
                                 <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-emerald-800 to-lime-300 block"></span>
                                 <span class="text-xs font-semibold text-slate-200">Hutan Sinema</span>
                             </button>
 
-                            <button onclick="applyPreset('pastel')" data-preset="pastel" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
+                            <button type="button" onclick="applyPreset('pastel')" data-preset="pastel" class="preset-card group p-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 border-2 border-transparent text-left transition flex flex-col justify-between h-20">
                                 <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-pink-300 to-indigo-200 block"></span>
                                 <span class="text-xs font-semibold text-slate-200">Pastel Lembut</span>
                             </button>
@@ -467,12 +501,11 @@
                     <div class="p-4 rounded-xl bg-studio-950/70 border border-studio-800 space-y-4">
                         <div class="flex items-center justify-between">
                             <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                                <i class="ph-fill ph-paint-bucket text-pink-400"></i> Lapisan Warna (Color Overlay / Tint)
+                                <i class="ph-fill ph-paint-bucket text-pink-400"></i> Lapisan Warna (Tint)
                             </h3>
-                            <button onclick="resetTint()" class="text-xs text-slate-400 hover:text-white">Reset Tint</button>
+                            <button type="button" onclick="resetTint()" class="text-xs text-slate-400 hover:text-white">Reset Tint</button>
                         </div>
 
-                        <!-- Color Picker & Quick Swatches -->
                         <div class="flex items-center gap-3">
                             <label class="relative flex items-center gap-2 cursor-pointer bg-studio-800 px-3 py-2 rounded-lg border border-studio-700">
                                 <input type="color" id="ctrl-tintColor" value="#6366f1" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
@@ -480,16 +513,15 @@
                             </label>
 
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <button onclick="setQuickTint('#f43f5e')" class="w-6 h-6 rounded-full bg-rose-500 border border-white/20 hover:scale-110 transition"></button>
-                                <button onclick="setQuickTint('#f59e0b')" class="w-6 h-6 rounded-full bg-amber-500 border border-white/20 hover:scale-110 transition"></button>
-                                <button onclick="setQuickTint('#10b981')" class="w-6 h-6 rounded-full bg-emerald-500 border border-white/20 hover:scale-110 transition"></button>
-                                <button onclick="setQuickTint('#06b6d4')" class="w-6 h-6 rounded-full bg-cyan-500 border border-white/20 hover:scale-110 transition"></button>
-                                <button onclick="setQuickTint('#8b5cf6')" class="w-6 h-6 rounded-full bg-violet-500 border border-white/20 hover:scale-110 transition"></button>
-                                <button onclick="setQuickTint('#ec4899')" class="w-6 h-6 rounded-full bg-pink-500 border border-white/20 hover:scale-110 transition"></button>
+                                <button type="button" onclick="setQuickTint('#f43f5e')" class="w-6 h-6 rounded-full bg-rose-500 border border-white/20 hover:scale-110 transition"></button>
+                                <button type="button" onclick="setQuickTint('#f59e0b')" class="w-6 h-6 rounded-full bg-amber-500 border border-white/20 hover:scale-110 transition"></button>
+                                <button type="button" onclick="setQuickTint('#10b981')" class="w-6 h-6 rounded-full bg-emerald-500 border border-white/20 hover:scale-110 transition"></button>
+                                <button type="button" onclick="setQuickTint('#06b6d4')" class="w-6 h-6 rounded-full bg-cyan-500 border border-white/20 hover:scale-110 transition"></button>
+                                <button type="button" onclick="setQuickTint('#8b5cf6')" class="w-6 h-6 rounded-full bg-violet-500 border border-white/20 hover:scale-110 transition"></button>
+                                <button type="button" onclick="setQuickTint('#ec4899')" class="w-6 h-6 rounded-full bg-pink-500 border border-white/20 hover:scale-110 transition"></button>
                             </div>
                         </div>
 
-                        <!-- Tint Intensity Slider -->
                         <div class="space-y-1.5">
                             <div class="flex justify-between text-xs">
                                 <label class="text-slate-300">Intensitas Overlay Warna</label>
@@ -498,7 +530,6 @@
                             <input type="range" id="ctrl-tintOpacity" min="0" max="85" value="0">
                         </div>
 
-                        <!-- Blend Mode Select -->
                         <div class="space-y-1.5">
                             <label class="text-xs text-slate-300 block">Mode Perpaduan (Blend Mode)</label>
                             <select id="ctrl-blendMode" class="w-full px-3 py-2 rounded-lg bg-studio-800 border border-studio-700 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
@@ -515,69 +546,113 @@
 
                 <!-- TAB 3: TRANSFORMASI & RASIO KANVAS -->
                 <div id="tabContent-transform" class="hidden space-y-6">
-                    
-                    <!-- Rotate & Flip -->
                     <div class="space-y-3">
                         <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                             <i class="ph-fill ph-arrows-clockwise text-indigo-400"></i> Putar & Balik Gambar
                         </h3>
                         <div class="grid grid-cols-2 gap-2.5">
-                            <button onclick="rotateImage(-90)" class="p-3 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-700 flex items-center justify-center gap-2 text-xs font-semibold text-slate-200 transition">
+                            <button type="button" onclick="rotateImage(-90)" class="p-3 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-700 flex items-center justify-center gap-2 text-xs font-semibold text-slate-200 transition">
                                 <i class="ph-bold ph-arrow-counter-clockwise text-lg text-indigo-400"></i>
                                 <span>Putar Kiri 90°</span>
                             </button>
-                            <button onclick="rotateImage(90)" class="p-3 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-700 flex items-center justify-center gap-2 text-xs font-semibold text-slate-200 transition">
+                            <button type="button" onclick="rotateImage(90)" class="p-3 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-700 flex items-center justify-center gap-2 text-xs font-semibold text-slate-200 transition">
                                 <i class="ph-bold ph-arrow-clockwise text-lg text-indigo-400"></i>
                                 <span>Putar Kanan 90°</span>
                             </button>
-                            <button onclick="flipImage('h')" id="btnFlipH" class="p-3 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-700 flex items-center justify-center gap-2 text-xs font-semibold text-slate-200 transition">
+                            <button type="button" onclick="flipImage('h')" id="btnFlipH" class="p-3 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-700 flex items-center justify-center gap-2 text-xs font-semibold text-slate-200 transition">
                                 <i class="ph-bold ph-flip-horizontal text-lg text-emerald-400"></i>
                                 <span>Balik Horizontal</span>
                             </button>
-                            <button onclick="flipImage('v')" id="btnFlipV" class="p-3 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-700 flex items-center justify-center gap-2 text-xs font-semibold text-slate-200 transition">
+                            <button type="button" onclick="flipImage('v')" id="btnFlipV" class="p-3 rounded-xl bg-studio-800 hover:bg-studio-700 border border-studio-700 flex items-center justify-center gap-2 text-xs font-semibold text-slate-200 transition">
                                 <i class="ph-bold ph-flip-vertical text-lg text-emerald-400"></i>
                                 <span>Balik Vertikal</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Aspect Ratio Crop -->
                     <div class="space-y-3">
                         <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                             <i class="ph-fill ph-crop text-amber-400"></i> Rasio Pemotongan Kanvas
                         </h3>
                         <p class="text-xs text-slate-400">Memotong bagian tengah gambar sesuai rasio bidang yang dipilih.</p>
                         <div class="grid grid-cols-3 gap-2">
-                            <button onclick="setCropRatio('original')" data-ratio="original" class="ratio-btn py-2.5 px-3 rounded-xl bg-indigo-600 text-white text-xs font-semibold border border-indigo-500 transition">
+                            <button type="button" onclick="setCropRatio('original')" data-ratio="original" class="ratio-btn py-2.5 px-3 rounded-xl bg-indigo-600 text-white text-xs font-semibold border border-indigo-500 transition">
                                 Asli (Bebas)
                             </button>
-                            <button onclick="setCropRatio('1:1')" data-ratio="1:1" class="ratio-btn py-2.5 px-3 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs font-semibold border border-studio-700 transition">
+                            <button type="button" onclick="setCropRatio('1:1')" data-ratio="1:1" class="ratio-btn py-2.5 px-3 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs font-semibold border border-studio-700 transition">
                                 1 : 1 (Persegi)
                             </button>
-                            <button onclick="setCropRatio('4:3')" data-ratio="4:3" class="ratio-btn py-2.5 px-3 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs font-semibold border border-studio-700 transition">
+                            <button type="button" onclick="setCropRatio('4:3')" data-ratio="4:3" class="ratio-btn py-2.5 px-3 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs font-semibold border border-studio-700 transition">
                                 4 : 3 (Klasik)
                             </button>
-                            <button onclick="setCropRatio('16:9')" data-ratio="16:9" class="ratio-btn py-2.5 px-3 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs font-semibold border border-studio-700 transition">
+                            <button type="button" onclick="setCropRatio('16:9')" data-ratio="16:9" class="ratio-btn py-2.5 px-3 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs font-semibold border border-studio-700 transition">
                                 16 : 9 (Layar Lebar)
                             </button>
-                            <button onclick="setCropRatio('3:4')" data-ratio="3:4" class="ratio-btn py-2.5 px-3 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs font-semibold border border-studio-700 transition">
+                            <button type="button" onclick="setCropRatio('3:4')" data-ratio="3:4" class="ratio-btn py-2.5 px-3 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs font-semibold border border-studio-700 transition">
                                 3 : 4 (Potret)
                             </button>
-                            <button onclick="setCropRatio('9:16')" data-ratio="9:16" class="ratio-btn py-2.5 px-3 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs font-semibold border border-studio-700 transition">
+                            <button type="button" onclick="setCropRatio('9:16')" data-ratio="9:16" class="ratio-btn py-2.5 px-3 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-300 text-xs font-semibold border border-studio-700 transition">
                                 9 : 16 (Story)
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- TAB 4: TEKS & WATERMARK -->
+                <!-- TAB 4: BINGKAI & SUDUT (NEW FEATURE) -->
+                <div id="tabContent-frame" class="hidden space-y-5">
+                    <div class="p-4 rounded-xl bg-studio-950/70 border border-studio-800 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                                <i class="ph-fill ph-frame-corners text-indigo-400"></i> Bingkai Foto & Sudut
+                            </h3>
+                            <button type="button" onclick="resetFrame()" class="text-xs text-rose-400 hover:text-rose-300">Reset Bingkai</button>
+                        </div>
+
+                        <!-- Quick Frame Presets -->
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="applyFramePreset('none')" class="py-2 px-2 rounded-lg bg-studio-800 hover:bg-studio-700 border border-studio-700 text-xs text-slate-200 font-medium">Tanpa Bingkai</button>
+                            <button type="button" onclick="applyFramePreset('white')" class="py-2 px-2 rounded-lg bg-white text-slate-900 border border-slate-300 text-xs font-semibold">Putih Galeri</button>
+                            <button type="button" onclick="applyFramePreset('black')" class="py-2 px-2 rounded-lg bg-black text-white border border-slate-700 text-xs font-semibold">Hitam Sinema</button>
+                        </div>
+
+                        <!-- Frame Width -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <label class="text-slate-300">Ketebalan Bingkai</label>
+                                <span id="val-frameWidth" class="font-mono text-indigo-300">0%</span>
+                            </div>
+                            <input type="range" id="ctrl-frameWidth" min="0" max="15" step="1" value="0">
+                        </div>
+
+                        <!-- Frame Color -->
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs text-slate-300">Warna Bingkai</label>
+                            <label class="flex items-center gap-2 bg-studio-800 px-3 py-1.5 rounded-lg border border-studio-700 cursor-pointer">
+                                <input type="color" id="ctrl-frameColor" value="#ffffff" class="w-5 h-5 bg-transparent border-0 cursor-pointer">
+                                <span id="frameColorHex" class="text-xs font-mono text-slate-200">#FFFFFF</span>
+                            </label>
+                        </div>
+
+                        <!-- Corner Radius -->
+                        <div class="space-y-1.5 pt-2 border-t border-studio-800">
+                            <div class="flex justify-between text-xs">
+                                <label class="text-slate-300">Lengkungan Sudut (Rounded)</label>
+                                <span id="val-borderRadius" class="font-mono text-indigo-300">0%</span>
+                            </div>
+                            <input type="range" id="ctrl-borderRadius" min="0" max="50" value="0">
+                            <p class="text-[11px] text-slate-400">Gunakan format PNG agar area luar sudut tetap transparan.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 5: TEKS & WATERMARK -->
                 <div id="tabContent-text" class="hidden space-y-5">
                     <div class="p-4 rounded-xl bg-studio-950/70 border border-studio-800 space-y-4">
                         <div class="flex items-center justify-between">
                             <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
                                 <i class="ph-fill ph-text-aa text-indigo-400"></i> Teks / Watermark
                             </h3>
-                            <button onclick="clearTextWatermark()" class="text-xs text-rose-400 hover:text-rose-300">Hapus Teks</button>
+                            <button type="button" onclick="clearTextWatermark()" class="text-xs text-rose-400 hover:text-rose-300">Hapus Teks</button>
                         </div>
 
                         <div class="space-y-1.5">
@@ -605,7 +680,6 @@
                             </div>
                         </div>
 
-                        <!-- Font Size -->
                         <div class="space-y-1.5">
                             <div class="flex justify-between text-xs">
                                 <label class="text-slate-300">Ukuran Teks</label>
@@ -614,7 +688,6 @@
                             <input type="range" id="ctrl-textSize" min="14" max="120" value="42">
                         </div>
 
-                        <!-- Text Opacity -->
                         <div class="space-y-1.5">
                             <div class="flex justify-between text-xs">
                                 <label class="text-slate-300">Opasitas Watermark</label>
@@ -623,23 +696,21 @@
                             <input type="range" id="ctrl-textOpacity" min="15" max="100" value="90">
                         </div>
 
-                        <!-- Shadow Toggle -->
                         <div class="flex items-center justify-between pt-1">
                             <span class="text-xs text-slate-300">Bayangan Teks Gelap (Drop Shadow)</span>
                             <input type="checkbox" id="ctrl-textShadow" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer">
                         </div>
 
-                        <!-- Quick Position Buttons -->
                         <div class="space-y-2 pt-2 border-t border-studio-800">
                             <label class="text-xs text-slate-400 block">Posisi Cepat (Atau geser langsung di kanvas)</label>
                             <div class="grid grid-cols-3 gap-2 text-xs">
-                                <button onclick="setTextPosition(0.18, 0.12)" class="py-1.5 rounded bg-studio-800 hover:bg-studio-700 text-slate-300">Kiri Atas</button>
-                                <button onclick="setTextPosition(0.5, 0.12)" class="py-1.5 rounded bg-studio-800 hover:bg-studio-700 text-slate-300">Tengah Atas</button>
-                                <button onclick="setTextPosition(0.82, 0.12)" class="py-1.5 rounded bg-studio-800 hover:bg-studio-700 text-slate-300">Kanan Atas</button>
-                                <button onclick="setTextPosition(0.5, 0.5)" class="col-span-3 py-1.5 rounded bg-studio-800 hover:bg-studio-700 text-slate-200 font-medium">Tengah Kanvas</button>
-                                <button onclick="setTextPosition(0.18, 0.88)" class="py-1.5 rounded bg-studio-800 hover:bg-studio-700 text-slate-300">Kiri Bawah</button>
-                                <button onclick="setTextPosition(0.5, 0.88)" class="py-1.5 rounded bg-studio-800 hover:bg-studio-700 text-slate-300">Tengah Bawah</button>
-                                <button onclick="setTextPosition(0.82, 0.88)" class="py-1.5 rounded bg-studio-800 hover:bg-studio-700 text-slate-300">Kanan Bawah</button>
+                                <button type="button" onclick="setTextPosition(0.18, 0.12)" class="py-1.5 rounded bg-studio-800 hover:bg-studio-700 text-slate-300">Kiri Atas</button>
+                                <button type="button" onclick="setTextPosition(0.5, 0.12)" class="py-1.5 rounded bg-studio-800 hover:bg-studio-700 text-slate-300">Tengah Atas</button>
+                                <button type="button" onclick="setTextPosition(0.82, 0.12)" class="py-1.5 rounded bg-studio-800 hover:bg-studio-700 text-slate-300">Kanan Atas</button>
+                                <button type="button" onclick="setTextPosition(0.5, 0.5)" class="col-span-3 py-1.5 rounded bg-studio-800 hover:bg-studio-700 text-slate-200 font-medium">Tengah Kanvas</button>
+                                <button type="button" onclick="setTextPosition(0.18, 0.88)" class="py-1.5 rounded bg-studio-800 hover:bg-studio-700 text-slate-300">Kiri Bawah</button>
+                                <button type="button" onclick="setTextPosition(0.5, 0.88)" class="py-1.5 rounded bg-studio-800 hover:bg-studio-700 text-slate-300">Tengah Bawah</button>
+                                <button type="button" onclick="setTextPosition(0.82, 0.88)" class="py-1.5 rounded bg-studio-800 hover:bg-studio-700 text-slate-300">Kanan Bawah</button>
                             </div>
                         </div>
                     </div>
@@ -649,47 +720,79 @@
         </aside>
     </main>
 
-    <!-- Export / Download Modal -->
-    <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-studio-900 border border-studio-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
+    <!-- Export / Download Modal (iOS Safari Friendly) -->
+    <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-studio-900 border border-studio-700 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
             <div class="flex items-center justify-between">
                 <h2 class="text-base font-bold text-white flex items-center gap-2">
                     <i class="ph-fill ph-download-simple text-indigo-400 text-xl"></i>
-                    Unduh Hasil Gambar
+                    Unduh / Simpan Hasil Gambar
                 </h2>
-                <button id="closeExportModalBtn" class="text-slate-400 hover:text-white">
+                <button id="closeExportModalBtn" type="button" class="text-slate-400 hover:text-white p-1">
                     <i class="ph ph-x text-lg"></i>
                 </button>
             </div>
 
-            <div class="space-y-4">
-                <div class="space-y-1.5">
+            <div class="space-y-3.5">
+                <div class="space-y-1">
                     <label class="text-xs font-medium text-slate-300">Nama File</label>
                     <input type="text" id="exportFileName" value="chromastudio-edit" class="w-full px-3 py-2 rounded-lg bg-studio-800 border border-studio-700 text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
 
-                <div class="space-y-1.5">
-                    <label class="text-xs font-medium text-slate-300">Format Gambar</label>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button onclick="selectExportFormat('png')" id="fmt-png" class="py-2.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold border border-indigo-500">PNG (Tajam)</button>
-                        <button onclick="selectExportFormat('jpeg')" id="fmt-jpeg" class="py-2.5 rounded-lg bg-studio-800 text-slate-300 text-xs font-semibold border border-studio-700">JPG (Ringan)</button>
-                        <button onclick="selectExportFormat('webp')" id="fmt-webp" class="py-2.5 rounded-lg bg-studio-800 text-slate-300 text-xs font-semibold border border-studio-700">WEBP</button>
+                <!-- Resolution Scale Selector -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs">
+                        <label class="font-medium text-slate-300">Skala Resolusi</label>
+                        <span id="exportDimPreview" class="font-mono text-indigo-300">-</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" onclick="selectExportScale(1)" id="scale-1" class="scale-btn py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold border border-indigo-500">100%</button>
+                        <button type="button" onclick="selectExportScale(0.75)" id="scale-0.75" class="scale-btn py-1.5 rounded-lg bg-studio-800 text-slate-300 text-xs font-semibold border border-studio-700">75%</button>
+                        <button type="button" onclick="selectExportScale(0.5)" id="scale-0.5" class="scale-btn py-1.5 rounded-lg bg-studio-800 text-slate-300 text-xs font-semibold border border-studio-700">50%</button>
+                        <button type="button" onclick="selectExportScale(0.25)" id="scale-0.25" class="scale-btn py-1.5 rounded-lg bg-studio-800 text-slate-300 text-xs font-semibold border border-studio-700">25%</button>
                     </div>
                 </div>
 
-                <div id="qualityContainer" class="space-y-1.5 hidden">
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs">
+                        <label class="font-medium text-slate-300">Format Gambar</label>
+                        <span id="estimatedFileSize" class="font-mono text-emerald-400">Menghitung...</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="selectExportFormat('png')" id="fmt-png" class="py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold border border-indigo-500">PNG (Tajam)</button>
+                        <button type="button" onclick="selectExportFormat('jpeg')" id="fmt-jpeg" class="py-2 rounded-lg bg-studio-800 text-slate-300 text-xs font-semibold border border-studio-700">JPG (Ringan)</button>
+                        <button type="button" onclick="selectExportFormat('webp')" id="fmt-webp" class="py-2 rounded-lg bg-studio-800 text-slate-300 text-xs font-semibold border border-studio-700">WEBP</button>
+                    </div>
+                </div>
+
+                <div id="qualityContainer" class="space-y-1 hidden">
                     <div class="flex justify-between text-xs">
                         <label class="text-slate-300">Kualitas Kompresi</label>
                         <span id="val-exportQuality" class="font-mono text-indigo-300">92%</span>
                     </div>
                     <input type="range" id="ctrl-exportQuality" min="30" max="100" value="92">
                 </div>
+
+                <!-- iOS Safari Direct Preview Fallback -->
+                <div id="iosFallbackBox" class="hidden p-3 rounded-xl bg-studio-950 border border-indigo-500/40 space-y-2 text-center">
+                    <p class="text-xs text-indigo-300 font-medium">
+                        <i class="ph-fill ph-device-mobile-camera mr-1"></i>
+                        Safari iOS: <b>Tekan & tahan gambar di bawah</b> lalu pilih <b>"Simpan ke Foto"</b> (Save Image).
+                    </p>
+                    <img id="iosFallbackPreview" alt="Hasil Edit" class="max-h-48 mx-auto rounded-lg border border-studio-700 shadow-lg select-auto">
+                </div>
             </div>
 
-            <div class="flex items-center justify-end gap-2 pt-2">
-                <button id="cancelExportBtn" class="px-4 py-2 rounded-lg bg-studio-800 hover:bg-studio-700 text-xs font-semibold text-slate-300">Batal</button>
-                <button id="confirmDownloadBtn" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-lg shadow-indigo-600/30 flex items-center gap-2">
-                    <i class="ph-bold ph-check"></i> Simpan ke Perangkat
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2">
+                <button id="cancelExportBtn" type="button" class="px-4 py-2.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-xs font-semibold text-slate-300">Tutup</button>
+                
+                <!-- iOS Native Share Sheet Button -->
+                <button id="shareImageBtn" type="button" class="hidden px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white flex items-center justify-center gap-1.5">
+                    <i class="ph-bold ph-export text-sm"></i> Simpan ke Foto / Bagikan
+                </button>
+
+                <button id="confirmDownloadBtn" type="button" class="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2">
+                    <i class="ph-bold ph-download-simple"></i> Unduh File
                 </button>
             </div>
         </div>
@@ -703,11 +806,17 @@
 
     <!-- Application Script -->
     <script>
+        // --- PLATFORM DETECTION ---
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
         // --- STATE MANAGEMENT ---
         const defaultState = {
             brightness: 100,
             contrast: 100,
             saturation: 100,
+            temperature: 0,
+            sharpen: 0,
             hue: 0,
             sepia: 0,
             grayscale: 0,
@@ -723,21 +832,28 @@
             flipH: 1,
             flipV: 1,
             cropRatio: 'original',
+            frameWidth: 0,
+            frameColor: '#ffffff',
+            borderRadius: 0,
             textContent: '',
             textColor: '#ffffff',
             textFont: 'Inter, sans-serif',
             textSize: 42,
             textOpacity: 90,
             textShadow: true,
-            textX: 0.5, // Normalized 0.0 - 1.0
+            textX: 0.5,
             textY: 0.88
         };
 
         let state = { ...defaultState };
+        let historyStack = [];
+        let redoStack = [];
         let currentImage = new Image();
         let isComparingOriginal = false;
         let isDraggingText = false;
         let exportFormat = 'png';
+        let exportScale = 1;
+        let currentBlobUrl = null;
 
         // DOM Elements
         const canvas = document.getElementById('editorCanvas');
@@ -745,18 +861,51 @@
         const histCanvas = document.getElementById('histogramCanvas');
         const histCtx = histCanvas.getContext('2d');
 
-        // Filter Preset Configurations
-        constfilterPresets = {
-            normal: { name: 'Normal', brightness: 100, contrast: 100, saturation: 100, hue: 0, sepia: 0, grayscale: 0, invert: 0, vignette: 0, tintOpacity: 0 },
-            vintage: { name: 'Vintage', brightness: 105, contrast: 95, saturation: 75, hue: -8, sepia: 45, grayscale: 0, invert: 0, vignette: 35, tintColor: '#d97706', tintOpacity: 15, blendMode: 'overlay' },
-            warm: { name: 'Warm Senja', brightness: 104, contrast: 106, saturation: 120, hue: -5, sepia: 18, grayscale: 0, invert: 0, vignette: 15, tintColor: '#f59e0b', tintOpacity: 18, blendMode: 'soft-light' },
-            cool: { name: 'Cool Dingin', brightness: 102, contrast: 108, saturation: 90, hue: 10, sepia: 0, grayscale: 0, invert: 0, vignette: 15, tintColor: '#06b6d4', tintOpacity: 22, blendMode: 'soft-light' },
-            cyberpunk: { name: 'Cyberpunk', brightness: 105, contrast: 130, saturation: 165, hue: -25, sepia: 0, grayscale: 0, invert: 0, vignette: 40, tintColor: '#ec4899', tintOpacity: 25, blendMode: 'screen' },
-            noir: { name: 'Film Noir', brightness: 95, contrast: 145, saturation: 0, hue: 0, sepia: 5, grayscale: 100, invert: 0, vignette: 55, tintOpacity: 0 },
-            dramatic: { name: 'Dramatic', brightness: 92, contrast: 140, saturation: 80, hue: 0, sepia: 0, grayscale: 15, invert: 0, vignette: 50, tintColor: '#312e81', tintOpacity: 20, blendMode: 'overlay' },
-            emerald: { name: 'Hutan Sinema', brightness: 98, contrast: 118, saturation: 115, hue: 18, sepia: 10, grayscale: 0, invert: 0, vignette: 30, tintColor: '#10b981', tintOpacity: 16, blendMode: 'multiply' },
-            pastel: { name: 'Pastel Lembut', brightness: 112, contrast: 85, saturation: 85, hue: 5, sepia: 8, grayscale: 0, invert: 0, vignette: 0, tintColor: '#f472b6', tintOpacity: 14, blendMode: 'screen' }
+        // Filter Preset Configurations (Fixed syntax typo from original)
+        const filterPresets = {
+            normal: { name: 'Normal', brightness: 100, contrast: 100, saturation: 100, temperature: 0, sharpen: 0, hue: 0, sepia: 0, grayscale: 0, invert: 0, vignette: 0, tintOpacity: 0 },
+            vintage: { name: 'Vintage', brightness: 105, contrast: 95, saturation: 75, temperature: 15, sharpen: 0, hue: -8, sepia: 45, grayscale: 0, invert: 0, vignette: 35, tintColor: '#d97706', tintOpacity: 15, blendMode: 'overlay' },
+            warm: { name: 'Warm Senja', brightness: 104, contrast: 106, saturation: 120, temperature: 25, sharpen: 10, hue: -5, sepia: 18, grayscale: 0, invert: 0, vignette: 15, tintColor: '#f59e0b', tintOpacity: 18, blendMode: 'soft-light' },
+            cool: { name: 'Cool Dingin', brightness: 102, contrast: 108, saturation: 90, temperature: -25, sharpen: 10, hue: 10, sepia: 0, grayscale: 0, invert: 0, vignette: 15, tintColor: '#06b6d4', tintOpacity: 22, blendMode: 'soft-light' },
+            cyberpunk: { name: 'Cyberpunk', brightness: 105, contrast: 130, saturation: 165, temperature: -10, sharpen: 20, hue: -25, sepia: 0, grayscale: 0, invert: 0, vignette: 40, tintColor: '#ec4899', tintOpacity: 25, blendMode: 'screen' },
+            noir: { name: 'Film Noir', brightness: 95, contrast: 145, saturation: 0, temperature: 0, sharpen: 25, hue: 0, sepia: 5, grayscale: 100, invert: 0, vignette: 55, tintOpacity: 0 },
+            dramatic: { name: 'Dramatic', brightness: 92, contrast: 140, saturation: 80, temperature: -5, sharpen: 20, hue: 0, sepia: 0, grayscale: 15, invert: 0, vignette: 50, tintColor: '#312e81', tintOpacity: 20, blendMode: 'overlay' },
+            emerald: { name: 'Hutan Sinema', brightness: 98, contrast: 118, saturation: 115, temperature: -8, sharpen: 10, hue: 18, sepia: 10, grayscale: 0, invert: 0, vignette: 30, tintColor: '#10b981', tintOpacity: 16, blendMode: 'multiply' },
+            pastel: { name: 'Pastel Lembut', brightness: 112, contrast: 85, saturation: 85, temperature: 8, sharpen: 0, hue: 5, sepia: 8, grayscale: 0, invert: 0, vignette: 0, tintColor: '#f472b6', tintOpacity: 14, blendMode: 'screen' }
         };
+
+        // --- HISTORY (UNDO/REDO) ---
+        function pushHistory() {
+            historyStack.push(JSON.stringify(state));
+            if (historyStack.length > 25) historyStack.shift();
+            redoStack = [];
+            updateHistoryButtons();
+        }
+
+        function undo() {
+            if (historyStack.length === 0) return;
+            redoStack.push(JSON.stringify(state));
+            state = JSON.parse(historyStack.pop());
+            syncSlidersWithState();
+            highlightCropButton(state.cropRatio);
+            renderCanvas();
+            updateHistoryButtons();
+        }
+
+        function redo() {
+            if (redoStack.length === 0) return;
+            historyStack.push(JSON.stringify(state));
+            state = JSON.parse(redoStack.pop());
+            syncSlidersWithState();
+            highlightCropButton(state.cropRatio);
+            renderCanvas();
+            updateHistoryButtons();
+        }
+
+        function updateHistoryButtons() {
+            document.getElementById('undoBtn').disabled = historyStack.length === 0;
+            document.getElementById('redoBtn').disabled = redoStack.length === 0;
+        }
 
         // --- INITIALIZATION ---
         window.addEventListener('DOMContentLoaded', () => {
@@ -764,7 +913,7 @@
             loadSampleImage('portrait');
         });
 
-        // --- SAMPLE IMAGE GENERATOR (Fallback-safe High Res Canvas/Unsplash) ---
+        // --- SAMPLE IMAGE GENERATOR ---
         function loadSampleImage(type) {
             document.getElementById('sampleMenu').classList.add('hidden');
             const sampleUrls = {
@@ -779,12 +928,9 @@
             img.onload = () => {
                 currentImage = img;
                 renderCanvas();
-                showToast('Gambar contoh berhasil dimuat');
+                showToast('Gambar contoh dimuat');
             };
-            img.onerror = () => {
-                // Procedural fallback artwork if offline or blocked
-                createProceduralSampleImage(type);
-            };
+            img.onerror = () => createProceduralSampleImage(type);
             img.src = sampleUrls[type] || sampleUrls.portrait;
         }
 
@@ -811,7 +957,6 @@
             tCtx.fillStyle = grad;
             tCtx.fillRect(0, 0, 1000, 700);
 
-            // Geometric sun & mountains
             tCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
             tCtx.beginPath();
             tCtx.arc(720, 220, 130, 0, Math.PI * 2);
@@ -839,11 +984,55 @@
             fallbackImg.src = tempCanvas.toDataURL();
         }
 
+        // --- PIXEL SHARPEN & TEMPERATURE PROCESSOR (iOS Safari Safe) ---
+        function applyPixelEffects(targetCtx, w, h) {
+            if (state.temperature === 0 && state.sharpen === 0) return;
+            let imgData;
+            try {
+                imgData = targetCtx.getImageData(0, 0, w, h);
+            } catch (e) {
+                return;
+            }
+            const data = imgData.data;
+
+            // 1. Temperature (Warm / Cool RGB shift)
+            if (state.temperature !== 0) {
+                const tempShift = state.temperature * 0.9;
+                for (let i = 0; i < data.length; i += 4) {
+                    data[i] = Math.min(255, Math.max(0, data[i] + tempShift));       // Red
+                    data[i + 2] = Math.min(255, Math.max(0, data[i + 2] - tempShift)); // Blue
+                }
+            }
+
+            // 2. Sharpen (3x3 Convolution Kernel)
+            if (state.sharpen > 0) {
+                const amount = (state.sharpen / 100) * 0.85;
+                const copy = new Uint8ClampedArray(data);
+                const rowBytes = w * 4;
+                for (let y = 1; y < h - 1; y++) {
+                    for (let x = 1; x < w - 1; x++) {
+                        const idx = y * rowBytes + x * 4;
+                        for (let c = 0; c < 3; c++) {
+                            const center = copy[idx + c];
+                            const neighbors =
+                                copy[idx - rowBytes + c] +
+                                copy[idx + rowBytes + c] +
+                                copy[idx - 4 + c] +
+                                copy[idx + 4 + c];
+                            const sharpVal = center * (1 + 4 * amount) - neighbors * amount;
+                            data[idx + c] = Math.min(255, Math.max(0, sharpVal));
+                        }
+                    }
+                }
+            }
+
+            targetCtx.putImageData(imgData, 0, 0);
+        }
+
         // --- MAIN RENDERING ENGINE ---
-        function renderCanvas() {
+        function renderCanvas(targetCanvas = canvas, scaleMultiplier = 1) {
             if (!currentImage || !currentImage.width) return;
 
-            // 1. Determine source crop rectangle based on aspect ratio
             const srcW = currentImage.naturalWidth || currentImage.width;
             const srcH = currentImage.naturalHeight || currentImage.height;
             let cropX = 0, cropY = 0, cropW = srcW, cropH = srcH;
@@ -862,22 +1051,57 @@
                 }
             }
 
-            // 2. Determine output dimensions considering 90/270 deg rotation
             const isRotated90 = Math.abs(state.rotation % 180) === 90;
-            const outW = isRotated90 ? cropH : cropW;
-            const outH = isRotated90 ? cropW : cropH;
+            const baseOutW = Math.round((isRotated90 ? cropH : cropW) * scaleMultiplier);
+            const baseOutH = Math.round((isRotated90 ? cropW : cropH) * scaleMultiplier);
 
-            canvas.width = outW;
-            canvas.height = outH;
+            // Frame padding calculation
+            const framePx = (!isComparingOriginal && state.frameWidth > 0)
+                ? Math.round(Math.min(baseOutW, baseOutH) * (state.frameWidth / 100))
+                : 0;
 
-            document.getElementById('imageDimensions').textContent = `${outW} × ${outH} px`;
+            const outW = baseOutW + framePx * 2;
+            const outH = baseOutH + framePx * 2;
 
-            ctx.save();
-            ctx.clearRect(0, 0, outW, outH);
+            targetCanvas.width = outW;
+            targetCanvas.height = outH;
+            const tCtx = targetCanvas.getContext('2d', { willReadFrequently: true });
 
-            // 3. Apply CSS/Canvas Filter String (unless holding "Before" comparison)
-            if (!isComparingOriginal) {
-                const filterString = [
+            if (targetCanvas === canvas) {
+                document.getElementById('imageDimensions').textContent = `${outW} × ${outH} px`;
+            }
+
+            tCtx.save();
+            tCtx.clearRect(0, 0, outW, outH);
+
+            // Clip Rounded Corners if active
+            if (!isComparingOriginal && state.borderRadius > 0) {
+                const maxR = Math.min(outW, outH) / 2;
+                const radius = (state.borderRadius / 50) * maxR;
+                tCtx.beginPath();
+                if (tCtx.roundRect) {
+                    tCtx.roundRect(0, 0, outW, outH, radius);
+                } else {
+                    tCtx.moveTo(radius, 0);
+                    tCtx.arcTo(outW, 0, outW, outH, radius);
+                    tCtx.arcTo(outW, outH, 0, outH, radius);
+                    tCtx.arcTo(0, outH, 0, 0, radius);
+                    tCtx.arcTo(0, 0, outW, 0, radius);
+                }
+                tCtx.closePath();
+                tCtx.clip();
+            }
+
+            // Fill Frame Background
+            if (framePx > 0) {
+                tCtx.fillStyle = state.frameColor;
+                tCtx.fillRect(0, 0, outW, outH);
+            }
+
+            // Draw Image inside inner area
+            tCtx.save();
+            if (!isComparingOriginal && 'filter' in tCtx) {
+                tCtx.filter = [
                     `brightness(${state.brightness}%)`,
                     `contrast(${state.contrast}%)`,
                     `saturate(${state.saturation}%)`,
@@ -885,89 +1109,94 @@
                     `sepia(${state.sepia}%)`,
                     `grayscale(${state.grayscale}%)`,
                     `invert(${state.invert}%)`,
-                    `blur(${state.blur}px)`,
+                    `blur(${state.blur * scaleMultiplier}px)`,
                     `opacity(${state.opacity}%)`
                 ].join(' ');
-                ctx.filter = filterString;
             } else {
-                ctx.filter = 'none';
+                tCtx.filter = 'none';
             }
 
-            // 4. Apply Transformations (Translate to center, Rotate, Flip)
-            ctx.translate(outW / 2, outH / 2);
+            tCtx.translate(outW / 2, outH / 2);
             if (!isComparingOriginal) {
-                ctx.rotate((state.rotation * Math.PI) / 180);
-                ctx.scale(state.flipH, state.flipV);
+                tCtx.rotate((state.rotation * Math.PI) / 180);
+                tCtx.scale(state.flipH, state.flipV);
             } else if (isRotated90) {
-                // Keep orientation consistent during comparison
-                ctx.rotate((state.rotation * Math.PI) / 180);
+                tCtx.rotate((state.rotation * Math.PI) / 180);
             }
 
-            // Draw the cropped image centered
-            ctx.drawImage(
+            const drawW = Math.round(cropW * scaleMultiplier);
+            const drawH = Math.round(cropH * scaleMultiplier);
+            tCtx.drawImage(
                 currentImage,
                 cropX, cropY, cropW, cropH,
-                -cropW / 2, -cropH / 2, cropW, cropH
+                -drawW / 2, -drawH / 2, drawW, drawH
             );
-            ctx.restore();
+            tCtx.restore();
 
-            // 5. Apply Color Overlay / Tint
-            if (!isComparingOriginal && state.tintOpacity > 0) {
-                ctx.save();
-                ctx.globalCompositeOperation = state.blendMode;
-                ctx.globalAlpha = state.tintOpacity / 100;
-                ctx.fillStyle = state.tintColor;
-                ctx.fillRect(0, 0, outW, outH);
-                ctx.restore();
+            // Apply Pixel Temperature & Sharpen
+            if (!isComparingOriginal) {
+                applyPixelEffects(tCtx, outW, outH);
             }
 
-            // 6. Apply Vignette Effect
+            // Apply Color Overlay / Tint
+            if (!isComparingOriginal && state.tintOpacity > 0) {
+                tCtx.save();
+                tCtx.globalCompositeOperation = state.blendMode;
+                tCtx.globalAlpha = state.tintOpacity / 100;
+                tCtx.fillStyle = state.tintColor;
+                tCtx.fillRect(framePx, framePx, baseOutW, baseOutH);
+                tCtx.restore();
+            }
+
+            // Apply Vignette Effect
             if (!isComparingOriginal && state.vignette > 0) {
-                ctx.save();
-                const radius = Math.max(outW, outH) * 0.75;
-                const grad = ctx.createRadialGradient(
+                tCtx.save();
+                const radius = Math.max(baseOutW, baseOutH) * 0.75;
+                const grad = tCtx.createRadialGradient(
                     outW / 2, outH / 2, radius * 0.25,
                     outW / 2, outH / 2, radius
                 );
                 grad.addColorStop(0, 'rgba(0,0,0,0)');
                 grad.addColorStop(1, `rgba(0,0,0,${(state.vignette / 100) * 0.88})`);
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, outW, outH);
-                ctx.restore();
+                tCtx.fillStyle = grad;
+                tCtx.fillRect(framePx, framePx, baseOutW, baseOutH);
+                tCtx.restore();
             }
 
-            // 7. Draw Watermark / Text Overlay
+            // Draw Watermark / Text Overlay
             if (!isComparingOriginal && state.textContent.trim() !== '') {
-                ctx.save();
+                tCtx.save();
                 const scaledFontSize = Math.round((state.textSize / 600) * Math.max(outW, outH));
-                ctx.font = `700 ${scaledFontSize}px ${state.textFont}`;
-                ctx.fillStyle = state.textColor;
-                ctx.globalAlpha = state.textOpacity / 100;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
+                tCtx.font = `700 ${scaledFontSize}px ${state.textFont}`;
+                tCtx.fillStyle = state.textColor;
+                tCtx.globalAlpha = state.textOpacity / 100;
+                tCtx.textAlign = 'center';
+                tCtx.textBaseline = 'middle';
 
                 if (state.textShadow) {
-                    ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
-                    ctx.shadowBlur = Math.max(4, scaledFontSize * 0.15);
-                    ctx.shadowOffsetX = 2;
-                    ctx.shadowOffsetY = 2;
+                    tCtx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+                    tCtx.shadowBlur = Math.max(4, scaledFontSize * 0.15);
+                    tCtx.shadowOffsetX = 2;
+                    tCtx.shadowOffsetY = 2;
                 }
 
                 const posX = state.textX * outW;
                 const posY = state.textY * outH;
-                ctx.fillText(state.textContent, posX, posY);
-                ctx.restore();
+                tCtx.fillText(state.textContent, posX, posY);
+                tCtx.restore();
             }
 
-            // 8. Update Live RGB Histogram
-            updateHistogram();
+            tCtx.restore();
+
+            if (targetCanvas === canvas) {
+                updateHistogram();
+            }
         }
 
         // --- LIVE RGB HISTOGRAM ---
         function updateHistogram() {
             if (!canvas.width || !canvas.height) return;
 
-            // Sample down for super fast performance
             const sampleW = 120;
             const sampleH = 90;
             const temp = document.createElement('canvas');
@@ -1025,23 +1254,44 @@
                 { id: 'brightness', unit: '%' },
                 { id: 'contrast', unit: '%' },
                 { id: 'saturation', unit: '%' },
+                { id: 'temperature', unit: '' },
+                { id: 'sharpen', unit: '%' },
                 { id: 'hue', unit: '°' },
                 { id: 'sepia', unit: '%' },
                 { id: 'grayscale', unit: '%' },
                 { id: 'invert', unit: '%' },
                 { id: 'blur', unit: 'px' },
                 { id: 'opacity', unit: '%' },
-                { id: 'vignette', unit: '%' }
+                { id: 'vignette', unit: '%' },
+                { id: 'frameWidth', unit: '%' },
+                { id: 'borderRadius', unit: '%' }
             ];
 
             sliderMap.forEach(({ id, unit }) => {
                 const el = document.getElementById(`ctrl-${id}`);
                 const valEl = document.getElementById(`val-${id}`);
+                el.addEventListener('pointerdown', pushHistory);
                 el.addEventListener('input', (e) => {
                     state[id] = parseFloat(e.target.value);
                     valEl.textContent = `${state[id]}${unit}`;
                     renderCanvas();
                 });
+            });
+
+            // Undo / Redo buttons
+            document.getElementById('undoBtn').addEventListener('click', undo);
+            document.getElementById('redoBtn').addEventListener('click', redo);
+
+            // Frame Color
+            document.getElementById('ctrl-frameColor').addEventListener('input', (e) => {
+                state.frameColor = e.target.value;
+                document.getElementById('frameColorHex').textContent = e.target.value.toUpperCase();
+                if (state.frameWidth === 0) {
+                    state.frameWidth = 4;
+                    document.getElementById('ctrl-frameWidth').value = 4;
+                    document.getElementById('val-frameWidth').textContent = '4%';
+                }
+                renderCanvas();
             });
 
             // Color Overlay Controls
@@ -1056,6 +1306,7 @@
                 renderCanvas();
             });
 
+            document.getElementById('ctrl-tintOpacity').addEventListener('pointerdown', pushHistory);
             document.getElementById('ctrl-tintOpacity').addEventListener('input', (e) => {
                 state.tintOpacity = parseInt(e.target.value, 10);
                 document.getElementById('val-tintOpacity').textContent = `${state.tintOpacity}%`;
@@ -1063,6 +1314,7 @@
             });
 
             document.getElementById('ctrl-blendMode').addEventListener('change', (e) => {
+                pushHistory();
                 state.blendMode = e.target.value;
                 renderCanvas();
             });
@@ -1080,16 +1332,19 @@
             });
 
             document.getElementById('ctrl-textFont').addEventListener('change', (e) => {
+                pushHistory();
                 state.textFont = e.target.value;
                 renderCanvas();
             });
 
+            document.getElementById('ctrl-textSize').addEventListener('pointerdown', pushHistory);
             document.getElementById('ctrl-textSize').addEventListener('input', (e) => {
                 state.textSize = parseInt(e.target.value, 10);
                 document.getElementById('val-textSize').textContent = `${state.textSize}px`;
                 renderCanvas();
             });
 
+            document.getElementById('ctrl-textOpacity').addEventListener('pointerdown', pushHistory);
             document.getElementById('ctrl-textOpacity').addEventListener('input', (e) => {
                 state.textOpacity = parseInt(e.target.value, 10);
                 document.getElementById('val-textOpacity').textContent = `${state.textOpacity}%`;
@@ -1097,6 +1352,7 @@
             });
 
             document.getElementById('ctrl-textShadow').addEventListener('change', (e) => {
+                pushHistory();
                 state.textShadow = e.target.checked;
                 renderCanvas();
             });
@@ -1138,7 +1394,7 @@
             });
             document.addEventListener('click', () => sampleMenu.classList.add('hidden'));
 
-            // Before / After Compare Button (Mouse & Touch)
+            // Before / After Compare Button
             const compareBtn = document.getElementById('compareBtn');
             const beforeBadge = document.getElementById('beforeBadge');
             const startCompare = () => {
@@ -1159,10 +1415,12 @@
 
             // Auto Magic Enhance Button
             document.getElementById('magicEnhanceBtn').addEventListener('click', () => {
+                pushHistory();
                 state.brightness = 106;
                 state.contrast = 114;
                 state.saturation = 122;
-                state.vignette = 18;
+                state.sharpen = 18;
+                state.vignette = 15;
                 syncSlidersWithState();
                 renderCanvas();
                 showToast('Peningkatan warna otomatis diterapkan!');
@@ -1170,6 +1428,7 @@
 
             // Reset All Button
             document.getElementById('resetAllBtn').addEventListener('click', () => {
+                pushHistory();
                 state = { ...defaultState };
                 syncSlidersWithState();
                 highlightPresetCard('normal');
@@ -1194,58 +1453,67 @@
             }, { passive: false });
             window.addEventListener('touchend', () => { isDraggingText = false; });
 
-            // Copy HEX Button
-            document.getElementById('copyHexBtn').addEventListener('click', () => {
+            // Copy HEX Button (Clipboard API with fallback)
+            document.getElementById('copyHexBtn').addEventListener('click', async () => {
                 const hex = document.getElementById('pickedColorHex').textContent;
-                const tempInput = document.createElement('input');
-                tempInput.value = hex;
-                document.body.appendChild(tempInput);
-                tempInput.select();
-                document.execCommand('copy');
-                document.body.removeChild(tempInput);
+                try {
+                    await navigator.clipboard.writeText(hex);
+                } catch (e) {
+                    const tempInput = document.createElement('input');
+                    tempInput.value = hex;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                }
                 showToast(`Kode warna ${hex} disalin!`);
             });
 
             // Export Modal Controls
-            document.getElementById('openExportModalBtn').addEventListener('click', () => {
-                document.getElementById('exportModal').classList.remove('hidden');
-            });
-            const closeExport = () => document.getElementById('exportModal').classList.add('hidden');
+            document.getElementById('openExportModalBtn').addEventListener('click', openExportModal);
+            const closeExport = () => {
+                document.getElementById('exportModal').classList.add('hidden');
+                if (currentBlobUrl) {
+                    URL.revokeObjectURL(currentBlobUrl);
+                    currentBlobUrl = null;
+                }
+            };
             document.getElementById('closeExportModalBtn').addEventListener('click', closeExport);
             document.getElementById('cancelExportBtn').addEventListener('click', closeExport);
 
             document.getElementById('ctrl-exportQuality').addEventListener('input', (e) => {
                 document.getElementById('val-exportQuality').textContent = `${e.target.value}%`;
+                prepareExportPreview();
             });
 
             document.getElementById('confirmDownloadBtn').addEventListener('click', downloadEditedImage);
+            document.getElementById('shareImageBtn').addEventListener('click', shareEditedImage);
         }
 
-        // --- CANVAS INTERACTION: EYEDROPPER & DRAG WATERMARK ---
+        // --- CANVAS INTERACTION ---
         function getCanvasRelativeCoords(pointerEvent) {
             const rect = canvas.getBoundingClientRect();
             const scaleX = canvas.width / rect.width;
             const scaleY = canvas.height / rect.height;
-            const x = (pointerEvent.clientX - rect.left) * scaleX;
-            const y = (pointerEvent.clientY - rect.top) * scaleY;
-            return { x, y };
+            return {
+                x: (pointerEvent.clientX - rect.left) * scaleX,
+                y: (pointerEvent.clientY - rect.top) * scaleY
+            };
         }
 
         function handleCanvasPointerDown(e) {
             const { x, y } = getCanvasRelativeCoords(e);
 
-            // Check if user clicked near watermark text to drag it
             if (state.textContent.trim() !== '') {
                 const textPxX = state.textX * canvas.width;
                 const textPxY = state.textY * canvas.height;
                 const dist = Math.hypot(x - textPxX, y - textPxY);
-                if (dist < Math.max(canvas.width, canvas.height) * 0.14) {
+                if (dist < Math.max(canvas.width, canvas.height) * 0.16) {
                     isDraggingText = true;
                     return;
                 }
             }
 
-            // Otherwise pick pixel color (Eyedropper)
             try {
                 const pixel = ctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data;
                 const hex = '#' + [pixel[0], pixel[1], pixel[2]]
@@ -1254,9 +1522,7 @@
                     .toUpperCase();
                 document.getElementById('pickedColorSwatch').style.backgroundColor = hex;
                 document.getElementById('pickedColorHex').textContent = hex;
-            } catch (err) {
-                // Ignore if cross-origin tainted
-            }
+            } catch (err) {}
         }
 
         function handleCanvasPointerMove(e) {
@@ -1267,14 +1533,17 @@
             renderCanvas();
         }
 
-        // --- PRESET & SINGLE RESET HELPERS ---
+        // --- PRESET & HELPERS ---
         function applyPreset(key) {
-            const p = constfilterPresets[key];
+            const p = filterPresets[key];
             if (!p) return;
+            pushHistory();
 
             state.brightness = p.brightness;
             state.contrast = p.contrast;
             state.saturation = p.saturation;
+            state.temperature = p.temperature ?? 0;
+            state.sharpen = p.sharpen ?? 0;
             state.hue = p.hue;
             state.sepia = p.sepia;
             state.grayscale = p.grayscale;
@@ -1305,12 +1574,14 @@
         }
 
         function resetSingle(prop, defaultVal) {
+            pushHistory();
             state[prop] = defaultVal;
             syncSlidersWithState();
             renderCanvas();
         }
 
         function setQuickTint(hex) {
+            pushHistory();
             state.tintColor = hex;
             if (state.tintOpacity === 0) state.tintOpacity = 28;
             syncSlidersWithState();
@@ -1318,16 +1589,40 @@
         }
 
         function resetTint() {
+            pushHistory();
             state.tintOpacity = 0;
+            syncSlidersWithState();
+            renderCanvas();
+        }
+
+        function applyFramePreset(type) {
+            pushHistory();
+            if (type === 'none') {
+                state.frameWidth = 0;
+            } else if (type === 'white') {
+                state.frameWidth = 6;
+                state.frameColor = '#ffffff';
+            } else if (type === 'black') {
+                state.frameWidth = 6;
+                state.frameColor = '#090a0f';
+            }
+            syncSlidersWithState();
+            renderCanvas();
+        }
+
+        function resetFrame() {
+            pushHistory();
+            state.frameWidth = 0;
+            state.borderRadius = 0;
             syncSlidersWithState();
             renderCanvas();
         }
 
         function syncSlidersWithState() {
             const units = {
-                brightness: '%', contrast: '%', saturation: '%', hue: '°',
-                sepia: '%', grayscale: '%', invert: '%', blur: 'px',
-                opacity: '%', vignette: '%'
+                brightness: '%', contrast: '%', saturation: '%', temperature: '',
+                sharpen: '%', hue: '°', sepia: '%', grayscale: '%', invert: '%',
+                blur: 'px', opacity: '%', vignette: '%', frameWidth: '%', borderRadius: '%'
             };
             Object.keys(units).forEach(k => {
                 const input = document.getElementById(`ctrl-${k}`);
@@ -1337,6 +1632,9 @@
                     label.textContent = `${state[k]}${units[k]}`;
                 }
             });
+
+            document.getElementById('ctrl-frameColor').value = state.frameColor;
+            document.getElementById('frameColorHex').textContent = state.frameColor.toUpperCase();
 
             document.getElementById('ctrl-tintColor').value = state.tintColor;
             document.getElementById('tintColorHexLabel').textContent = state.tintColor.toUpperCase();
@@ -1355,11 +1653,13 @@
 
         // --- TRANSFORM & CROP FUNCTIONS ---
         function rotateImage(deg) {
+            pushHistory();
             state.rotation = (state.rotation + deg) % 360;
             renderCanvas();
         }
 
         function flipImage(axis) {
+            pushHistory();
             if (axis === 'h') {
                 state.flipH *= -1;
                 document.getElementById('btnFlipH').classList.toggle('border-indigo-500', state.flipH === -1);
@@ -1371,6 +1671,7 @@
         }
 
         function setCropRatio(ratio) {
+            pushHistory();
             state.cropRatio = ratio;
             highlightCropButton(ratio);
             renderCanvas();
@@ -1388,6 +1689,7 @@
 
         // --- TEXT / WATERMARK HELPERS ---
         function setTextPosition(nx, ny) {
+            pushHistory();
             state.textX = nx;
             state.textY = ny;
             if (!state.textContent.trim()) {
@@ -1398,6 +1700,7 @@
         }
 
         function clearTextWatermark() {
+            pushHistory();
             state.textContent = '';
             document.getElementById('ctrl-textContent').value = '';
             renderCanvas();
@@ -1410,47 +1713,84 @@
         }
 
         function loadFileIntoEditor(file) {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                const img = new Image();
-                img.onload = () => {
-                    currentImage = img;
-                    // Update export filename suggestion
-                    const baseName = file.name.replace(/\.[^/.]+$/, '');
-                    document.getElementById('exportFileName').value = `${baseName}-edit`;
-                    renderCanvas();
-                    showToast('Foto berhasil diunggah!');
-                };
-                img.src = event.target.result;
+            const objectUrl = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                currentImage = img;
+                URL.revokeObjectURL(objectUrl);
+                const baseName = file.name.replace(/\.[^/.]+$/, '');
+                document.getElementById('exportFileName').value = `${baseName}-edit`;
+                historyStack = [];
+                redoStack = [];
+                updateHistoryButtons();
+                renderCanvas();
+                showToast('Foto berhasil diunggah!');
             };
-            reader.readAsDataURL(file);
+            img.onerror = () => {
+                URL.revokeObjectURL(objectUrl);
+                showToast('Format foto tidak didukung browser.');
+            };
+            img.src = objectUrl;
         }
 
         // --- TAB SWITCHING ---
         function switchTab(tabName) {
-            const tabs = ['adjust', 'presets', 'transform', 'text'];
+            const tabs = ['adjust', 'presets', 'transform', 'frame', 'text'];
             tabs.forEach(t => {
                 const content = document.getElementById(`tabContent-${t}`);
                 const btn = document.getElementById(`tabBtn-${t}`);
                 if (t === tabName) {
                     content.classList.remove('hidden');
-                    btn.className = 'tab-btn py-2 px-2 rounded-lg text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1.5 bg-indigo-600 text-white shadow transition';
+                    btn.className = 'tab-btn py-2 px-1 rounded-lg text-[11px] font-semibold flex flex-col items-center justify-center gap-1 bg-indigo-600 text-white shadow transition';
                 } else {
                     content.classList.add('hidden');
-                    btn.className = 'tab-btn py-2 px-2 rounded-lg text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 hover:bg-studio-800/60 transition';
+                    btn.className = 'tab-btn py-2 px-1 rounded-lg text-[11px] font-semibold flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 hover:bg-studio-800/60 transition';
                 }
             });
         }
 
-        // --- EXPORT / DOWNLOAD ---
+        // --- iOS SAFARI COMPATIBLE EXPORT & SHARE ---
+        function openExportModal() {
+            isComparingOriginal = false;
+            document.getElementById('beforeBadge').classList.add('hidden');
+            renderCanvas();
+
+            // Show Share button on iOS / Mobile devices that support Web Share API Level 2
+            const shareBtn = document.getElementById('shareImageBtn');
+            if (navigator.canShare && typeof File !== 'undefined') {
+                shareBtn.classList.remove('hidden');
+            }
+
+            // Show direct image hold-to-save box on iOS Safari automatically
+            if (isIOS) {
+                document.getElementById('iosFallbackBox').classList.remove('hidden');
+            }
+
+            document.getElementById('exportModal').classList.remove('hidden');
+            prepareExportPreview();
+        }
+
+        function selectExportScale(scale) {
+            exportScale = scale;
+            [1, 0.75, 0.5, 0.25].forEach(s => {
+                const btn = document.getElementById(`scale-${s}`);
+                if (s === scale) {
+                    btn.className = 'scale-btn py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold border border-indigo-500';
+                } else {
+                    btn.className = 'scale-btn py-1.5 rounded-lg bg-studio-800 text-slate-300 text-xs font-semibold border border-studio-700';
+                }
+            });
+            prepareExportPreview();
+        }
+
         function selectExportFormat(fmt) {
             exportFormat = fmt;
             ['png', 'jpeg', 'webp'].forEach(f => {
                 const btn = document.getElementById(`fmt-${f}`);
                 if (f === fmt) {
-                    btn.className = 'py-2.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold border border-indigo-500';
+                    btn.className = 'py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold border border-indigo-500';
                 } else {
-                    btn.className = 'py-2.5 rounded-lg bg-studio-800 text-slate-300 text-xs font-semibold border border-studio-700';
+                    btn.className = 'py-2 rounded-lg bg-studio-800 text-slate-300 text-xs font-semibold border border-studio-700';
                 }
             });
 
@@ -1460,32 +1800,103 @@
             } else {
                 qContainer.classList.add('hidden');
             }
+            prepareExportPreview();
+        }
+
+        function buildExportBlob(callback) {
+            const exportCanvas = document.createElement('canvas');
+            renderCanvas(exportCanvas, exportScale);
+
+            document.getElementById('exportDimPreview').textContent = `${exportCanvas.width} × ${exportCanvas.height} px`;
+
+            const quality = parseInt(document.getElementById('ctrl-exportQuality').value, 10) / 100;
+            let mimeType = `image/${exportFormat}`;
+
+            exportCanvas.toBlob((blob) => {
+                if (!blob) {
+                    showToast('Gagal memproses gambar (Tainted Canvas).');
+                    return;
+                }
+                // iOS Safari fallback: if browser doesn't support WEBP encoding, it returns image/png
+                const actualExt = blob.type === 'image/jpeg' ? 'jpg'
+                                : blob.type === 'image/webp' ? 'webp'
+                                : 'png';
+                callback(blob, actualExt);
+            }, mimeType, quality);
+        }
+
+        function prepareExportPreview() {
+            document.getElementById('estimatedFileSize').textContent = 'Menghitung...';
+            buildExportBlob((blob) => {
+                const kb = blob.size / 1024;
+                const sizeText = kb > 1024 ? `${(kb / 1024).toFixed(2)} MB` : `${Math.round(kb)} KB`;
+                document.getElementById('estimatedFileSize').textContent = `~${sizeText}`;
+
+                if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+                currentBlobUrl = URL.createObjectURL(blob);
+
+                if (isIOS) {
+                    document.getElementById('iosFallbackPreview').src = currentBlobUrl;
+                }
+            });
         }
 
         function downloadEditedImage() {
-            const fileNameInput = document.getElementById('exportFileName').value.trim() || 'chromastudio-edit';
-            const quality = parseInt(document.getElementById('ctrl-exportQuality').value, 10) / 100;
-            const mimeType = `image/${exportFormat}`;
-            const ext = exportFormat === 'jpeg' ? 'jpg' : exportFormat;
+            const fileNameInput = (document.getElementById('exportFileName').value.trim() || 'chromastudio-edit')
+                .replace(/[^a-zA-Z0-9-_]/g, '_');
 
-            // Ensure original comparison mode is off before exporting
-            isComparingOriginal = false;
-            renderCanvas();
+            buildExportBlob((blob, actualExt) => {
+                const fullFileName = `${fileNameInput}.${actualExt}`;
+                const blobUrl = URL.createObjectURL(blob);
 
-            try {
-                const dataUrl = canvas.toDataURL(mimeType, quality);
+                // Populate iOS fallback image so user always has a way to save
+                document.getElementById('iosFallbackPreview').src = blobUrl;
+                if (isIOS) {
+                    document.getElementById('iosFallbackBox').classList.remove('hidden');
+                }
+
                 const link = document.createElement('a');
-                link.download = `${fileNameInput}.${ext}`;
-                link.href = dataUrl;
+                link.href = blobUrl;
+                link.download = fullFileName;
+                link.rel = 'noopener';
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
 
-                document.getElementById('exportModal').classList.add('hidden');
-                showToast(`Gambar berhasil diunduh sebagai .${ext.toUpperCase()}!`);
-            } catch (err) {
-                showToast('Gagal mengunduh: Gambar dibatasi izin keamanan browser.');
-            }
+                if (isIOS) {
+                    showToast('Jika tidak otomatis terunduh, tahan gambar pratinjau lalu pilih Simpan ke Foto.');
+                } else {
+                    document.getElementById('exportModal').classList.add('hidden');
+                    showToast(`Berhasil diunduh sebagai ${fullFileName}!`);
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+                }
+            });
+        }
+
+        async function shareEditedImage() {
+            const fileNameInput = (document.getElementById('exportFileName').value.trim() || 'chromastudio-edit')
+                .replace(/[^a-zA-Z0-9-_]/g, '_');
+
+            buildExportBlob(async (blob, actualExt) => {
+                const fullFileName = `${fileNameInput}.${actualExt}`;
+                const file = new File([blob], fullFileName, { type: blob.type });
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: fullFileName
+                        });
+                        showToast('Menu berbagi dibuka!');
+                    } catch (err) {
+                        if (err.name !== 'AbortError') {
+                            showToast('Gunakan tekan & tahan pada gambar pratinjau untuk menyimpan.');
+                        }
+                    }
+                } else {
+                    showToast('Browser tidak mendukung Share File. Tahan gambar pratinjau di atas untuk menyimpan.');
+                }
+            });
         }
 
         // --- TOAST NOTIFICATION ---
@@ -1497,7 +1908,7 @@
             clearTimeout(toastTimeout);
             toastTimeout = setTimeout(() => {
                 toast.classList.add('translate-y-20', 'opacity-0');
-            }, 2800);
+            }, 3400);
         }
     </script>
 </body>
