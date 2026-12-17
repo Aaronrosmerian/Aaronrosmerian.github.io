@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -619,22 +620,76 @@
             <!-- Checkbox Tampilkan TTD Yang Menyerahkan (DEFAULT TIDAK DICENTANG) -->
             <label class="flex items-center gap-2.5 p-2.5 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer">
               <input type="checkbox" id="stb-show-sender" onchange="toggleSenderSignField(); renderStbPreview();" class="w-4 h-4 accent-red-700 rounded" />
-              <span class="text-xs font-semibold text-slate-700">Tampilkan TTD Yang Menyerahkan</span>
+              <span class="text-xs font-semibold text-slate-700">Tampilkan kolom Yang Menyerahkan</span>
             </label>
 
-            <div id="stb-sender-field-wrap" class="hidden">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Yang Menyerahkan (Opsional)</label>
-              <input type="text" id="stb-ttd-penyerah" oninput="renderStbPreview()" placeholder="Nama pihak yang menyerahkan" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+            <div id="stb-sender-field-wrap" class="hidden space-y-2 p-3 bg-slate-50/70 rounded-lg border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Yang Menyerahkan (Opsional)</label>
+                <input type="text" id="stb-ttd-penyerah" oninput="renderStbPreview()" placeholder="Nama pihak yang menyerahkan" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600">Upload TTD Yang Menyerahkan (Opsional)</label>
+                <p class="text-[11px] text-slate-400 mb-1.5">Opsional — format PNG, JPG, JPEG, WebP, dll.</p>
+                <div class="flex items-center gap-2.5">
+                  <div id="stb-sig-preview-penyerah" class="w-20 h-11 bg-white border border-dashed border-slate-300 rounded-lg flex items-center justify-center overflow-hidden p-1 shrink-0">
+                    <span class="text-[10px] text-slate-400">Kosong</span>
+                  </div>
+                  <div class="flex flex-col gap-1 flex-1">
+                    <label class="text-center text-[11px] font-medium bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+                      Pilih File TTD
+                      <input type="file" accept="image/*" onchange="handleStbSignatureUpload(event, 'penyerah')" class="hidden" />
+                    </label>
+                    <button type="button" id="stb-sig-del-penyerah" onclick="removeStbSignature('penyerah')" class="hidden text-[11px] text-red-600 hover:underline text-left font-medium">Hapus TTD</button>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Yang Menerima</label>
-              <input type="text" id="stb-ttd-penerima" oninput="renderStbPreview()" placeholder="Nama penerima barang" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+            <div class="space-y-2 p-3 bg-slate-50/70 rounded-lg border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Yang Menerima</label>
+                <input type="text" id="stb-ttd-penerima" oninput="renderStbPreview()" placeholder="Nama penerima barang" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600">Upload TTD Yang Menerima (Opsional)</label>
+                <p class="text-[11px] text-slate-400 mb-1.5">Opsional — format PNG, JPG, JPEG, WebP, dll.</p>
+                <div class="flex items-center gap-2.5">
+                  <div id="stb-sig-preview-penerima" class="w-20 h-11 bg-white border border-dashed border-slate-300 rounded-lg flex items-center justify-center overflow-hidden p-1 shrink-0">
+                    <span class="text-[10px] text-slate-400">Kosong</span>
+                  </div>
+                  <div class="flex flex-col gap-1 flex-1">
+                    <label class="text-center text-[11px] font-medium bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+                      Pilih File TTD
+                      <input type="file" accept="image/*" onchange="handleStbSignatureUpload(event, 'penerima')" class="hidden" />
+                    </label>
+                    <button type="button" id="stb-sig-del-penerima" onclick="removeStbSignature('penerima')" class="hidden text-[11px] text-red-600 hover:underline text-left font-medium">Hapus TTD</button>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Yang Mengetahui</label>
-              <input type="text" id="stb-ttd-mengetahui" oninput="renderStbPreview()" placeholder="Nama pihak yang mengetahui" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+            <div class="space-y-2 p-3 bg-slate-50/70 rounded-lg border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Yang Mengetahui</label>
+                <input type="text" id="stb-ttd-mengetahui" oninput="renderStbPreview()" placeholder="Nama pihak yang mengetahui" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600">Upload TTD Mengetahui (Opsional)</label>
+                <p class="text-[11px] text-slate-400 mb-1.5">Opsional — format PNG, JPG, JPEG, WebP, dll.</p>
+                <div class="flex items-center gap-2.5">
+                  <div id="stb-sig-preview-mengetahui" class="w-20 h-11 bg-white border border-dashed border-slate-300 rounded-lg flex items-center justify-center overflow-hidden p-1 shrink-0">
+                    <span class="text-[10px] text-slate-400">Kosong</span>
+                  </div>
+                  <div class="flex flex-col gap-1 flex-1">
+                    <label class="text-center text-[11px] font-medium bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+                      Pilih File TTD
+                      <input type="file" accept="image/*" onchange="handleStbSignatureUpload(event, 'mengetahui')" class="hidden" />
+                    </label>
+                    <button type="button" id="stb-sig-del-mengetahui" onclick="removeStbSignature('mengetahui')" class="hidden text-[11px] text-red-600 hover:underline text-left font-medium">Hapus TTD</button>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- Checkbox Otomatis Catat ke Inventaris -->
@@ -867,6 +922,11 @@
     // State Form STB
     let stbItems = [];
     let stbPhotos = [];
+    let stbSignatures = {
+      penyerah: '',
+      penerima: '',
+      mengetahui: ''
+    };
     let tempLogoLeft = '';
     let tempLogoRight = '';
     let confirmCallback = null;
@@ -1561,6 +1621,86 @@
       renderStbPreview();
     }
 
+    // Upload, Kompresi & Hapus Gambar Tanda Tangan STB (PNG/JPG/JPEG/WebP)
+    function handleStbSignatureUpload(event, role) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('File harus berupa gambar (PNG, JPG, JPEG, WebP, dll).', 'error');
+        event.target.value = '';
+        return;
+      }
+      if (file.size > 3 * 1024 * 1024) {
+        showToast('Ukuran file terlalu besar (>3MB). Gambar akan dikompresi otomatis.', 'info');
+      }
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 420;
+          const maxH = 200;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          if (h > maxH) {
+            w = Math.round((w * maxH) / h);
+            h = maxH;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          // Pertahankan transparansi jika PNG/WebP, selain itu JPEG terkompresi
+          const outMime = (file.type === 'image/png' || file.type === 'image/webp') ? 'image/png' : 'image/jpeg';
+          stbSignatures[role] = canvas.toDataURL(outMime, 0.82);
+          renderStbSignatureFormPreviews();
+          renderStbPreview();
+          showToast('Gambar TTD berhasil ditambahkan.');
+        };
+        img.onerror = () => showToast('Gagal membaca file gambar TTD.', 'error');
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function removeStbSignature(role) {
+      stbSignatures[role] = '';
+      renderStbSignatureFormPreviews();
+      renderStbPreview();
+      showToast('Gambar TTD dihapus.', 'info');
+    }
+
+    function renderStbSignatureFormPreviews() {
+      ['penyerah', 'penerima', 'mengetahui'].forEach(role => {
+        const box = document.getElementById(`stb-sig-preview-${role}`);
+        const delBtn = document.getElementById(`stb-sig-del-${role}`);
+        if (!box || !delBtn) return;
+        const src = stbSignatures[role];
+        if (src) {
+          box.innerHTML = `<img src="${src}" class="max-h-full max-w-full object-contain" alt="TTD ${role}" />`;
+          delBtn.classList.remove('hidden');
+        } else {
+          box.innerHTML = `<span class="text-[10px] text-slate-400">Kosong</span>`;
+          delBtn.classList.add('hidden');
+        }
+      });
+    }
+
+    function getSignatureHtmlBlock(src) {
+      if (src) {
+        return `<div style="height: 64px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 2px;">
+          <img src="${src}" alt="TTD" style="max-height: 60px; max-width: 140px; object-fit: contain; margin: 0 auto; mix-blend-mode: multiply;" />
+        </div>`;
+      }
+      return `<div style="height: 64px;"></div>`;
+    }
+
     function renderStbPhotosForm() {
       document.getElementById('stb-photos-form').innerHTML = stbPhotos.map((src, idx) => `
         <div class="relative rounded-lg overflow-hidden border border-slate-200 aspect-video bg-slate-100">
@@ -1629,19 +1769,19 @@
               <td style="width: 33.3%; vertical-align: top; padding: 0 6px;">
                 <div style="height: 20px;"></div>
                 <div>Yang Menyerahkan,</div>
-                <div style="height: 64px;"></div>
+                ${getSignatureHtmlBlock(stbSignatures.penyerah)}
                 <div style="font-weight: bold;">${dispPenyerah}</div>
               </td>
               <td style="width: 33.3%; vertical-align: top; padding: 0 6px;">
                 <div style="height: 20px;"></div>
                 <div>Yang Menerima,</div>
-                <div style="height: 64px;"></div>
+                ${getSignatureHtmlBlock(stbSignatures.penerima)}
                 <div style="font-weight: bold;">${dispPenerima}</div>
               </td>
               <td style="width: 33.3%; vertical-align: top; padding: 0 6px;">
                 <div>${escapeHTML(tempat)}, ${tglIndo}</div>
                 <div>Mengetahui,</div>
-                <div style="height: 64px;"></div>
+                ${getSignatureHtmlBlock(stbSignatures.mengetahui)}
                 <div style="font-weight: bold;">${dispMengetahui}</div>
               </td>
             </tr>
@@ -1654,13 +1794,13 @@
               <td style="width: 50%; vertical-align: top; padding: 0 12px;">
                 <div style="height: 20px;"></div>
                 <div>Yang Menerima,</div>
-                <div style="height: 64px;"></div>
+                ${getSignatureHtmlBlock(stbSignatures.penerima)}
                 <div style="font-weight: bold;">${dispPenerima}</div>
               </td>
               <td style="width: 50%; vertical-align: top; padding: 0 12px;">
                 <div>${escapeHTML(tempat)}, ${tglIndo}</div>
                 <div>Mengetahui,</div>
-                <div style="height: 64px;"></div>
+                ${getSignatureHtmlBlock(stbSignatures.mengetahui)}
                 <div style="font-weight: bold;">${dispMengetahui}</div>
               </td>
             </tr>
@@ -1700,6 +1840,7 @@
         ttdPenyerah: document.getElementById('stb-ttd-penyerah').value.trim(),
         ttdPenerima: document.getElementById('stb-ttd-penerima').value.trim(),
         ttdMengetahui: document.getElementById('stb-ttd-mengetahui').value.trim(),
+        signatures: Object.assign({ penyerah: '', penerima: '', mengetahui: '' }, stbSignatures),
         items: JSON.parse(JSON.stringify(stbItems)),
         photos: JSON.parse(JSON.stringify(stbPhotos))
       };
@@ -1776,10 +1917,12 @@
       document.getElementById('stb-ttd-penyerah').value = rec.ttdPenyerah || '';
       document.getElementById('stb-ttd-penerima').value = rec.ttdPenerima || '';
       document.getElementById('stb-ttd-mengetahui').value = rec.ttdMengetahui || '';
+      stbSignatures = Object.assign({ penyerah: '', penerima: '', mengetahui: '' }, rec.signatures || {});
       stbItems = JSON.parse(JSON.stringify(rec.items || []));
       stbPhotos = JSON.parse(JSON.stringify(rec.photos || []));
 
       renderStbItemsForm();
+      renderStbSignatureFormPreviews();
       renderStbPhotosForm();
       renderStbPreview();
       if (autoPrint) {
@@ -1857,9 +2000,11 @@
       document.getElementById('stb-show-sender').checked = false;
       toggleSenderSignField();
       document.getElementById('stb-ttd-penyerah').value = '';
+      stbSignatures = { penyerah: '', penerima: '', mengetahui: '' };
       stbPhotos = [];
       stbItems = [];
       addStbItem({ barangId: '4', nama: 'LPG 3 Kg', qtyKirim: 50, qtyTerima: 50, satuan: 'Tabung', kondisi: 'Baik', keterangan: 'Segel utuh' });
+      renderStbSignatureFormPreviews();
       renderStbPhotosForm();
       renderStbPreview();
     }
@@ -1875,3 +2020,5 @@
   </script>
 </body>
 </html>
+
+```
