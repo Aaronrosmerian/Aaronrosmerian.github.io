@@ -6,17 +6,37 @@
   <title>Inventaris, Rekap Barang & STB - KDKMP</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+
     @media print {
       .no-print { display: none !important; }
-      body { background: #fff !important; }
+      html, body {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+      }
+      main {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: none !important;
+      }
       .print-only { display: block !important; }
       .stb-paper {
         box-shadow: none !important;
         border: none !important;
         margin: 0 !important;
-        padding: 12mm 16mm !important;
+        padding: 6mm 10mm !important;
         width: 100% !important;
         max-width: none !important;
+        min-height: auto !important;
+        height: auto !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
       }
       body.print-stb-mode #view-dashboard,
       body.print-stb-mode #view-transaksi,
@@ -25,7 +45,15 @@
       body.print-stb-mode #kop-rekap-print,
       body.print-stb-mode .stb-form-panel,
       body.print-stb-mode .stb-arsip-panel { display: none !important; }
-      body.print-stb-mode #view-stb { display: block !important; padding: 0 !important; }
+      body.print-stb-mode #view-stb {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body.print-stb-mode #view-stb > .grid {
+        display: block !important;
+        margin: 0 !important;
+      }
       body.print-rekap-mode #view-stb { display: none !important; }
     }
     .print-only { display: none; }
@@ -630,7 +658,7 @@
               <div id="prev-stb-catatan" style="border:1px solid #000; padding:6px 8px; min-height:36px;">-</div>
             </div>
 
-            <!-- Baris Tanggal Terpisah (agar 3 kolom TTD sejajar sempurna) -->
+            <!-- Baris Tanggal Terpisah -->
             <div class="ttd-date-row">
               <span id="prev-stb-lokasi-tgl">................, ........................</span>
             </div>
