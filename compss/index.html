@@ -1,1 +1,1585 @@
-<!DOCTYPE html><html lang="id" class="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>KompresKita - Kompres Gambar, PDF, ZIP & Kode 100% Lokal</title><script src="https://cdn.tailwindcss.com"></script><script> tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], }, colors: { brand: { 50: '#eef2ff', 100: '#e0e7ff', 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', } } } } } </script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"><script src="https://unpkg.com/lucide@latest"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><style> body { font-family: 'Inter', sans-serif; } ::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-track { background: #0f172a; } ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; } ::-webkit-scrollbar-thumb:hover { background: #475569; } .drop-zone-active { border-color: #6366f1 !important; background-color: rgba(99, 102, 241, 0.12) !important; transform: scale(1.01); } input[type=range] { accent-color: #6366f1; } </style></head><body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-brand-500 selection:text-white"><div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div><div id="compare-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4"><div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl"><div class="flex items-center justify-between px-6 py-4 border-b border-slate-800"><div class="min-w-0"><h3 id="modal-title" class="font-semibold text-lg text-white truncate max-w-md">Pratinjau Perbandingan</h3><p class="text-xs text-slate-400">Bandingkan kualitas visual sebelum dan sesudah dikompresi</p></div><button type="button" onclick="closeCompareModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button></div><div class="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 items-center"><div class="flex flex-col items-center bg-slate-950/60 p-4 rounded-xl border border-slate-800/80"><div class="w-full flex justify-between items-center mb-3"><span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-slate-800 text-slate-300">Gambar Asli</span><span id="modal-orig-size" class="text-sm font-medium text-slate-400">0 KB</span></div><div class="w-full h-64 sm:h-80 flex items-center justify-center overflow-hidden rounded-lg bg-slate-900/50"><img id="modal-orig-img" src="" alt="Original" class="max-h-full max-w-full object-contain"></div><p id="modal-orig-dim" class="mt-2 text-xs text-slate-500"></p></div><div class="flex flex-col items-center bg-slate-950/60 p-4 rounded-xl border border-brand-500/30"><div class="w-full flex justify-between items-center mb-3"><span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-brand-500/20 text-brand-400 border border-brand-500/30">Hasil Kompresi</span><div class="flex items-center gap-2"><span id="modal-comp-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">-0%</span><span id="modal-comp-size" class="text-sm font-semibold text-emerald-400">0 KB</span></div></div><div class="w-full h-64 sm:h-80 flex items-center justify-center overflow-hidden rounded-lg bg-slate-900/50"><img id="modal-comp-img" src="" alt="Compressed" class="max-h-full max-w-full object-contain"></div><p id="modal-comp-dim" class="mt-2 text-xs text-slate-500"></p></div></div><div class="px-6 py-4 bg-slate-950 border-t border-slate-800 flex justify-end gap-3"><button type="button" onclick="closeCompareModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium transition">Tutup</button><a id="modal-download-btn" href="#" download="" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold flex items-center gap-2 transition shadow-lg shadow-brand-600/25"><i data-lucide="download" class="w-4 h-4"></i> Unduh Gambar Ini </a></div></div></div><header class="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md sticky top-0 z-30"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2"><div class="flex items-center gap-3 min-w-0"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center shadow-lg shadow-brand-500/25 shrink-0"><i data-lucide="zap" class="w-5 h-5 text-white"></i></div><div class="min-w-0"><div class="flex items-center gap-2"><span class="font-bold text-xl tracking-tight text-white">Kompres<span class="text-brand-400">Kita</span></span><span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-400 border border-brand-500/30 hidden sm:inline">v2.1</span></div><p class="text-xs text-slate-400 hidden sm:block">Kompresi Gambar, PDF, ZIP & Kode Tanpa Server</p></div></div><div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium shrink-0"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">100% Lokal di Browser</span><span class="sm:hidden">Lokal</span></div></div></header><main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8"><div class="mb-8 text-center max-w-3xl mx-auto"><h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mb-3"> Perkecil Ukuran File dengan <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-purple-400">Cepat & Aman</span></h1><p class="text-slate-400 text-sm sm:text-base leading-relaxed"> Seluruh pemrosesan berlangsung langsung di perangkat Anda (<span class="text-slate-200 font-medium">Client-Side</span>). File Anda tidak pernah diunggah ke server mana pun. </p></div><div class="flex justify-center mb-8"><div class="inline-flex p-1.5 rounded-2xl bg-slate-900 border border-slate-800 shadow-inner flex-wrap justify-center gap-1 sm:gap-1.5"><button type="button" onclick="switchTab('image')" id="tab-btn-image" class="tab-btn px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-brand-600 text-white shadow-lg shadow-brand-600/30"><i data-lucide="images" class="w-4 h-4"></i><span>Kompres Gambar</span><span id="badge-count-img" class="hidden px-1.5 py-0.5 text-[11px] rounded-full bg-white/20 text-white">0</span></button><button type="button" onclick="switchTab('pdf')" id="tab-btn-pdf" class="tab-btn px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/60"><i data-lucide="file-text" class="w-4 h-4"></i><span>Kompres PDF</span></button><button type="button" onclick="switchTab('zip')" id="tab-btn-zip" class="tab-btn px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/60"><i data-lucide="archive" class="w-4 h-4"></i><span>Arsip ZIP</span><span id="badge-count-zip" class="hidden px-1.5 py-0.5 text-[11px] rounded-full bg-brand-500/20 text-brand-300">0</span></button><button type="button" onclick="switchTab('minify')" id="tab-btn-minify" class="tab-btn px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/60"><i data-lucide="code-2" class="w-4 h-4"></i><span>Minifikasi Kode</span></button></div></div><section id="tab-image" class="tab-content space-y-6"><div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"><div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5 lg:sticky lg:top-24"><div class="flex items-center justify-between border-b border-slate-800 pb-4"><div class="flex items-center gap-2.5"><i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand-400"></i><h2 class="font-bold text-white text-base">Pengaturan Gambar</h2></div><button type="button" onclick="resetImageSettings()" class="text-xs text-slate-400 hover:text-brand-400 transition">Reset</button></div><div><div class="flex justify-between text-sm mb-2"><label for="img-quality" class="font-medium text-slate-300">Tingkat Kualitas</label><span id="img-quality-val" class="font-bold text-brand-400">80%</span></div><input type="range" id="img-quality" min="10" max="100" value="80" step="2" class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer" oninput="document.getElementById('img-quality-val').textContent = this.value + '%'" onchange="recompressAllImages()"><div class="flex justify-between text-[11px] text-slate-500 mt-1"><span>Kecil (10%)</span><span>Seimbang</span><span>Tinggi (100%)</span></div></div><div><label for="img-format" class="block text-sm font-medium text-slate-300 mb-2">Format Keluaran</label><select id="img-format" onchange="recompressAllImages()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition"><option value="auto">Otomatis Optimal</option><option value="image/webp">WEBP (Paling Hemat - Rekomendasi)</option><option value="image/jpeg">JPEG / JPG (Kompatibel Semua)</option><option value="image/png">PNG (Mendukung Transparansi)</option></select></div><div><label for="img-resize-mode" class="block text-sm font-medium text-slate-300 mb-2">Ubah Ukuran Dimensi</label><select id="img-resize-mode" onchange="handleResizeModeChange()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition"><option value="none">Pertahankan Asli (100%)</option><option value="scale-75">Perkecil ke 75%</option><option value="scale-50">Perkecil ke 50%</option><option value="scale-25">Perkecil ke 25%</option><option value="max-width">Atur Lebar Maksimal (px)</option></select></div><div id="custom-width-container" class="hidden"><label for="img-max-width" class="block text-xs font-medium text-slate-400 mb-1.5">Lebar Maksimal (px)</label><input type="number" id="img-max-width" value="1280" min="100" max="8000" step="50" onchange="recompressAllImages()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-brand-500"></div><div id="img-summary-box" class="hidden pt-4 border-t border-slate-800 space-y-3"><div class="bg-slate-950/90 border border-slate-800/80 rounded-xl p-3.5 space-y-2"><div class="flex justify-between text-xs text-slate-400"><span>Total Asli:</span><span id="img-total-orig" class="font-medium text-slate-200">0 KB</span></div><div class="flex justify-between text-xs text-slate-400"><span>Total Terkompresi:</span><span id="img-total-comp" class="font-bold text-emerald-400">0 KB</span></div><div class="pt-2 border-t border-slate-800/80 flex justify-between items-center"><span class="text-xs font-semibold text-slate-300">Penghematan:</span><span id="img-total-saved" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">0 B (0%)</span></div></div><div class="flex flex-col gap-2"><button type="button" onclick="downloadAllImagesZip()" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-brand-600/25 transition"><i data-lucide="archive" class="w-4 h-4"></i> Unduh Semua (.ZIP) </button><button type="button" onclick="clearAllImages()" class="w-full py-2 px-4 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 text-slate-300 font-medium text-xs flex items-center justify-center gap-2 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Bersihkan Daftar </button></div></div></div><div class="lg:col-span-8 space-y-6"><input type="file" id="img-file-input" multiple class="sr-only"><label for="img-file-input" id="img-dropzone" class="block border-2 border-dashed border-slate-700 hover:border-brand-500 bg-slate-900/50 hover:bg-slate-900/90 rounded-2xl p-8 text-center cursor-pointer transition-all duration-200 group"><div class="w-16 h-16 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-brand-400 mx-auto flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-brand-500 group-hover:text-white transition-all duration-200"><i data-lucide="upload-cloud" class="w-8 h-8"></i></div><h3 class="text-base sm:text-lg font-bold text-white mb-1">Tarik & Lepas Gambar di Sini</h3><p class="text-xs sm:text-sm text-slate-400 mb-4">Atau ketuk area ini untuk memilih banyak file sekaligus</p><div class="inline-flex flex-wrap justify-center gap-2 text-[11px] font-medium text-slate-400"><span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700">JPG / JPEG</span><span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700">PNG</span><span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700">WEBP</span></div></label><div id="img-progress-wrapper" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-4"><div class="flex justify-between text-xs font-medium mb-2"><span class="text-brand-400 flex items-center gap-2"><i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Memproses gambar... </span><span id="img-progress-percent" class="text-slate-300">0%</span></div><div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div id="img-progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-purple-500 transition-all duration-300" style="width: 0%"></div></div></div><div id="img-list-container" class="space-y-3"><div id="img-empty-state" class="bg-slate-900/30 border border-slate-800/60 rounded-2xl p-10 text-center"><i data-lucide="images" class="w-10 h-10 text-slate-600 mx-auto mb-2"></i><p class="text-sm text-slate-400">Belum ada gambar yang dipilih.</p></div></div></div></div></section><section id="tab-pdf" class="tab-content hidden space-y-6"><div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"><div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5"><div class="flex items-center gap-2.5 border-b border-slate-800 pb-4"><i data-lucide="file-text" class="w-4 h-4 text-rose-400"></i><h2 class="font-bold text-white text-base">Pengaturan Kompresi PDF</h2></div><div class="space-y-2.5"><label class="block text-sm font-medium text-slate-300">Mode Preset Kompresi</label><label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-slate-950/60 cursor-pointer hover:border-brand-500/50 transition"><input type="radio" name="pdf-preset" value="extreme" onchange="applyPdfPreset('extreme')" class="mt-1 accent-brand-500"><div><div class="text-sm font-semibold text-white">Ekstrem (Ukuran Terkecil)</div><p class="text-xs text-slate-400">Kualitas 45%, Skala 0.95x.</p></div></label><label class="flex items-start gap-3 p-3 rounded-xl border border-brand-500/50 bg-brand-500/5 cursor-pointer transition"><input type="radio" name="pdf-preset" value="recommended" checked onchange="applyPdfPreset('recommended')" class="mt-1 accent-brand-500"><div><div class="text-sm font-semibold text-white flex items-center gap-2"> Seimbang <span class="text-[10px] px-2 py-0.5 rounded bg-brand-500/20 text-brand-300">Default</span></div><p class="text-xs text-slate-400">Kualitas 65%, Skala 1.25x.</p></div></label><label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-slate-950/60 cursor-pointer hover:border-brand-500/50 transition"><input type="radio" name="pdf-preset" value="high" onchange="applyPdfPreset('high')" class="mt-1 accent-brand-500"><div><div class="text-sm font-semibold text-white">Kualitas Tinggi</div><p class="text-xs text-slate-400">Kualitas 82%, Skala 1.55x.</p></div></label></div><div class="pt-3 border-t border-slate-800 space-y-4"><div><div class="flex justify-between text-xs mb-1.5"><span class="text-slate-300 font-medium">Kualitas Render JPEG</span><span id="pdf-quality-label" class="text-brand-400 font-bold">65%</span></div><input type="range" id="pdf-quality-slider" min="20" max="95" value="65" step="5" oninput="document.getElementById('pdf-quality-label').textContent = this.value + '%'" class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer"></div><div><div class="flex justify-between text-xs mb-1.5"><span class="text-slate-300 font-medium">Skala Ketajaman (DPI)</span><span id="pdf-scale-label" class="text-brand-400 font-bold">1.25x</span></div><input type="range" id="pdf-scale-slider" min="0.8" max="2.0" value="1.25" step="0.15" oninput="document.getElementById('pdf-scale-label').textContent = this.value + 'x'" class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer"></div></div></div><div class="lg:col-span-8 space-y-6"><input type="file" id="pdf-file-input" class="sr-only"><label for="pdf-file-input" id="pdf-dropzone" class="block border-2 border-dashed border-slate-700 hover:border-brand-500 bg-slate-900/50 hover:bg-slate-900/90 rounded-2xl p-8 text-center cursor-pointer transition-all duration-200 group"><div class="w-16 h-16 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 mx-auto flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-rose-500 group-hover:text-white transition-all duration-200"><i data-lucide="file-up" class="w-8 h-8"></i></div><h3 class="text-base sm:text-lg font-bold text-white mb-1">Pilih atau Tarik File PDF ke Sini</h3><p class="text-xs sm:text-sm text-slate-400">Nama file hasil unduhan tetap sama persis dengan nama file asli</p></label><div id="pdf-work-card" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6 shadow-xl"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800"><div class="flex items-center gap-4 min-w-0"><div class="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-6 h-6"></i></div><div class="min-w-0"><h4 id="pdf-filename" class="font-bold text-white truncate max-w-xs sm:max-w-md">dokumen.pdf</h4><div class="flex items-center gap-3 text-xs text-slate-400 mt-1"><span id="pdf-orig-size">Ukuran Asli: 0 MB</span><span>•</span><span id="pdf-page-count" class="text-brand-400 font-medium">Memuat halaman...</span></div></div></div><button type="button" onclick="startPdfCompression()" id="btn-compress-pdf" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-brand-600/25 transition shrink-0"><i data-lucide="minimize-2" class="w-4 h-4"></i> Kompres PDF Sekarang </button></div><div id="pdf-progress-box" class="hidden space-y-2"><div class="flex justify-between text-xs font-medium"><span id="pdf-progress-status" class="text-brand-400 flex items-center gap-2"><i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Mengompresi halaman... </span><span id="pdf-progress-percent" class="text-slate-300">0%</span></div><div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden"><div id="pdf-progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-emerald-400 transition-all duration-200" style="width: 0%"></div></div></div><div id="pdf-result-box" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-5"><div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center mb-5"><div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-center"><span class="text-xs text-slate-400 block mb-1">Sebelum</span><span id="pdf-res-before" class="text-base font-bold text-slate-200">0 KB</span></div><div class="p-3.5 rounded-xl bg-slate-900 border border-emerald-500/30 text-center"><span class="text-xs text-slate-400 block mb-1">Sesudah</span><span id="pdf-res-after" class="text-base font-bold text-emerald-400">0 KB</span></div><div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center"><span class="text-xs text-emerald-300 block mb-1">Penghematan</span><span id="pdf-res-saved" class="text-base font-extrabold text-emerald-400">0%</span></div></div><div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-800/80"><p id="pdf-res-note" class="text-xs text-slate-400"></p><a id="pdf-download-link" href="#" download="" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition shrink-0"><i data-lucide="download" class="w-4 h-4"></i> Unduh PDF </a></div></div><div class="pt-2"><p class="text-xs font-medium text-slate-400 mb-3">Pratinjau Halaman Pertama:</p><div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex justify-center max-h-96 overflow-hidden"><canvas id="pdf-preview-canvas" class="max-h-80 w-auto object-contain rounded shadow"></canvas></div></div></div></div></div></section><section id="tab-zip" class="tab-content hidden space-y-6"><div class="max-w-3xl mx-auto bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5"><div class="flex items-center justify-between border-b border-slate-800 pb-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center"><i data-lucide="archive" class="w-5 h-5"></i></div><div><h2 class="font-bold text-white text-base">Kemas & Kompres ke Arsip .ZIP</h2><p class="text-xs text-slate-400">Algoritma DEFLATE Level 9 (Kompresi Maksimal)</p></div></div><button type="button" onclick="clearZipFiles()" class="text-xs text-slate-400 hover:text-rose-400 transition">Bersihkan</button></div><input type="file" id="zip-file-input" multiple class="sr-only"><label for="zip-file-input" id="zip-dropzone" class="block border-2 border-dashed border-slate-700 hover:border-brand-500 bg-slate-950/60 rounded-xl p-8 text-center cursor-pointer transition group"><i data-lucide="folder-plus" class="w-10 h-10 text-amber-400 mx-auto mb-2 group-hover:scale-110 transition-transform"></i><p class="text-sm font-semibold text-white">Tambah File Apa Saja ke Dalam Arsip</p><p class="text-xs text-slate-400 mt-1">Tarik & lepas atau ketuk untuk memilih banyak file</p></label><div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div><label for="zip-archive-name" class="block text-xs font-medium text-slate-400 mb-1.5">Nama File Arsip</label><div class="flex items-center bg-slate-950 border border-slate-800 rounded-xl overflow-hidden focus-within:border-brand-500"><input type="text" id="zip-archive-name" value="Arsip_KompresKita" class="w-full bg-transparent px-3.5 py-2 text-sm text-white focus:outline-none"><span class="px-3 text-xs font-semibold text-slate-500 bg-slate-900 py-2.5 border-l border-slate-800">.zip</span></div></div><div><label for="zip-level" class="block text-xs font-medium text-slate-400 mb-1.5">Tingkat Kompresi</label><select id="zip-level" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500"><option value="9">Level 9 - Maksimal (Paling Kecil)</option><option value="6">Level 6 - Normal</option><option value="1">Level 1 - Cepat</option></select></div></div><label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer select-none bg-slate-950/70 p-3 rounded-xl border border-slate-800"><input type="checkbox" id="zip-auto-minify" checked class="rounded accent-brand-500 w-4 h-4"><span>Otomatis perkecil (minify) file JSON, HTML, CSS, dan SVG di dalam arsip</span></label><div id="zip-file-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"><div class="text-center py-6 text-xs text-slate-500">Belum ada file di dalam daftar antrean ZIP.</div></div><div id="zip-progress-wrapper" class="hidden space-y-1.5"><div class="flex justify-between text-xs"><span class="text-brand-400 font-medium">Membuat arsip ZIP...</span><span id="zip-progress-text" class="text-slate-300">0%</span></div><div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div id="zip-progress-bar" class="h-full bg-amber-500 transition-all" style="width: 0%"></div></div></div><div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div class="text-xs space-y-0.5"><div class="text-slate-400">Total Ukuran Asli: <span id="zip-total-orig" class="font-semibold text-white">0 B</span></div><div id="zip-result-stat" class="hidden text-emerald-400 font-semibold">Ukuran ZIP: <span id="zip-total-after">0 B</span></div></div><button type="button" onclick="generateZipArchive()" id="btn-create-zip" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition"><i data-lucide="download" class="w-4 h-4"></i> Buat & Unduh .ZIP </button></div></div></section><section id="tab-minify" class="tab-content hidden space-y-6"><div class="max-w-3xl mx-auto bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5"><div class="flex items-center justify-between border-b border-slate-800 pb-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 text-brand-400 flex items-center justify-center"><i data-lucide="code-2" class="w-5 h-5"></i></div><div><h2 class="font-bold text-white text-base">Minifikasi Teks & Kode</h2><p class="text-xs text-slate-400">Hapus spasi berlebih & komentar pada JSON, HTML, CSS, dan JS</p></div></div><input type="file" id="code-file-input" class="sr-only"><label for="code-file-input" class="text-xs font-medium text-brand-400 hover:text-brand-300 cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-500/10 border border-brand-500/20 transition"><i data-lucide="upload" class="w-3.5 h-3.5"></i> Muat File </label></div><div class="flex items-center justify-between gap-2"><select id="minify-type" class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs font-medium text-slate-200 focus:outline-none focus:border-brand-500"><option value="auto">Deteksi Otomatis</option><option value="json">JSON Data</option><option value="css">CSS Stylesheet</option><option value="html">HTML / SVG / XML</option><option value="js">JavaScript</option></select><button type="button" onclick="insertSampleCode()" class="text-xs text-slate-400 hover:text-white underline">Isi Contoh Kode</button></div><textarea id="minify-input" rows="9" placeholder="Tempelkan kode JSON, HTML, CSS, atau JS di sini, atau klik 'Muat File' di atas..." oninput="updateCodeStats()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm font-mono text-slate-200 focus:outline-none focus:border-brand-500 resize-y"></textarea><div class="flex items-center justify-between text-xs bg-slate-950 px-4 py-3 rounded-xl border border-slate-800"><span class="text-slate-400">Awal: <strong id="code-orig-size" class="text-slate-200">0 B</strong></span><span class="text-slate-400">Hasil: <strong id="code-min-size" class="text-emerald-400">0 B</strong></span><span id="code-saved-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">0%</span></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"><button type="button" onclick="processMinifyCode()" class="sm:col-span-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-brand-600/20"><i data-lucide="sparkles" class="w-4 h-4"></i> Minify Sekarang </button><button type="button" onclick="copyMinifiedCode()" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm flex items-center justify-center gap-2 transition"><i data-lucide="copy" class="w-4 h-4"></i> Salin </button></div><button type="button" onclick="downloadMinifiedFile()" class="w-full py-2.5 px-4 rounded-xl border border-slate-700 hover:border-brand-500 text-slate-300 hover:text-white text-xs font-medium flex items-center justify-center gap-2 transition"><i data-lucide="download" class="w-4 h-4"></i> Unduh sebagai File </button></div></section></main><footer class="border-t border-slate-900 bg-slate-950 py-6 mt-12"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500"><div class="flex items-center gap-2"><i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-500"></i><span>Privasi Terjamin: Seluruh pemrosesan berjalan 100% lokal di browser Anda.</span></div><div> KompresKita &copy; 2026 &bull; <span class="text-slate-300 font-semibold">alf</span></div></div></footer><script> // Render Lucide Icons function refreshIcons() { if (window.lucide) { lucide.createIcons(); } } // Configure PDF.js worker if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } // ========================================== // UTILITIES // ========================================== function formatBytes(bytes, decimals = 2) { if (!bytes || bytes <= 0 || isNaN(bytes)) return '0 B'; const k = 1024; const sizes = ['B', 'KB', 'MB', 'GB']; const i = Math.floor(Math.log(bytes) / Math.log(k)); return parseFloat((bytes / Math.pow(k, i)).toFixed(decimals)) + ' ' + sizes[i]; } function generateCompressedImageName(mimeType, existingCode = null) { const extMap = { 'image/jpeg': '.jpg', 'image/jpg': '.jpg', 'image/webp': '.webp', 'image/png': '.png' }; const ext = extMap[mimeType] || '.jpg'; let code = existingCode; if (!code) { const now = new Date(); const yyyy = now.getFullYear(); const mm = String(now.getMonth() + 1).padStart(2, '0'); const dd = String(now.getDate()).padStart(2, '0'); const rand6 = Math.floor(100000 + Math.random() * 900000); code = `${yyyy}${mm}${dd}_${rand6}`; } return { code, filename: `${code}-kompres${ext}` }; } function showToast(message, type = 'info') { const container = document.getElementById('toast-container'); if (!container) return; const toast = document.createElement('div'); const colors = { success: 'bg-slate-900 border-emerald-500/40 text-emerald-400', error: 'bg-slate-900 border-rose-500/40 text-rose-400', info: 'bg-slate-900 border-brand-500/40 text-brand-400' }; const iconNames = { success: 'check-circle-2', error: 'alert-circle', info: 'info' }; toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`; toast.innerHTML = ` <i data-lucide="${iconNames[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span class="text-xs font-medium text-slate-200 leading-snug">${message}</span> `; container.appendChild(toast); refreshIcons(); requestAnimationFrame(() => { toast.classList.remove('translate-y-2', 'opacity-0'); }); setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => toast.remove(), 300); }, 3500); } function switchTab(tabId) { document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden')); const target = document.getElementById(`tab-${tabId}`); if (target) target.classList.remove('hidden'); document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('bg-brand-600', 'text-white', 'shadow-lg', 'shadow-brand-600/30'); btn.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-slate-800/60'); }); const activeBtn = document.getElementById(`tab-btn-${tabId}`); if (activeBtn) { activeBtn.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-slate-800/60'); activeBtn.classList.add('bg-brand-600', 'text-white', 'shadow-lg', 'shadow-brand-600/30'); } } function setupDropzone(zoneId, callback) { const zone = document.getElementById(zoneId); if (!zone) return; ['dragenter', 'dragover'].forEach(evt => { zone.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); zone.classList.add('drop-zone-active'); }); }); ['dragleave', 'drop'].forEach(evt => { zone.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); zone.classList.remove('drop-zone-active'); }); }); zone.addEventListener('drop', (e) => { try { const files = e.dataTransfer ? e.dataTransfer.files : null; if (files && files.length > 0) { callback(files); } } catch (err) { console.error(err); showToast('Gagal membaca file yang dijatuhkan (drop).', 'error'); } }); } // ========================================== // 1. IMAGE COMPRESSION MODULE // ========================================== let imageItems = []; function isSupportedImageFile(file) { if (!file) return false; const validMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']; if (validMimes.includes((file.type || '').toLowerCase())) return true; const ext = (file.name.split('.').pop() || '').toLowerCase(); return ['jpg', 'jpeg', 'png', 'webp'].includes(ext); } function handleResizeModeChange() { const mode = document.getElementById('img-resize-mode').value; const customContainer = document.getElementById('custom-width-container'); if (mode === 'max-width') customContainer.classList.remove('hidden'); else customContainer.classList.add('hidden'); recompressAllImages(); } function resetImageSettings() { document.getElementById('img-quality').value = 80; document.getElementById('img-quality-val').textContent = '80%'; document.getElementById('img-format').value = 'auto'; document.getElementById('img-resize-mode').value = 'none'; document.getElementById('custom-width-container').classList.add('hidden'); recompressAllImages(); showToast('Pengaturan gambar dikembalikan ke standar.', 'info'); } async function handleImageFiles(fileList) { try { const allFiles = Array.from(fileList || []); const validFiles = allFiles.filter(isSupportedImageFile); if (validFiles.length === 0) { showToast('Format tidak didukung. Harap pilih file JPG, PNG, atau WEBP.', 'error'); return; } if (validFiles.length < allFiles.length) { showToast('Sebagian file dilewati karena bukan gambar JPG/PNG/WEBP.', 'info'); } const progressWrapper = document.getElementById('img-progress-wrapper'); const progressBar = document.getElementById('img-progress-bar'); const progressPercent = document.getElementById('img-progress-percent'); progressWrapper.classList.remove('hidden'); let successCount = 0; for (let i = 0; i < validFiles.length; i++) { const file = validFiles[i]; try { const id = 'img-' + Date.now() + '-' + Math.random().toString(36).substring(2, 7); const origUrl = URL.createObjectURL(file); const item = { id, file, origUrl, origWidth: 0, origHeight: 0, compBlob: file, compUrl: origUrl, compWidth: 0, compHeight: 0, randomCode: null, outName: file.name }; await compressSingleImageItem(item); imageItems.push(item); successCount++; } catch (itemErr) { console.error('Error memproses gambar:', file.name, itemErr); showToast(`Gagal memproses gambar: ${file.name}`, 'error'); } const pct = Math.round(((i + 1) / validFiles.length) * 100); progressBar.style.width = `${pct}%`; progressPercent.textContent = `${pct}%`; } setTimeout(() => { progressWrapper.classList.add('hidden'); progressBar.style.width = '0%'; }, 400); renderImageList(); if (successCount > 0) { showToast(`${successCount} gambar berhasil dikompresi!`, 'success'); } } catch (err) { console.error(err); showToast('Terjadi kendala saat mengunggah gambar.', 'error'); } } function compressSingleImageItem(item) { return new Promise((resolve, reject) => { try { const img = new Image(); img.onerror = () => reject(new Error('Gagal memuat gambar ke kanvas.')); img.onload = () => { try { item.origWidth = img.naturalWidth || 1; item.origHeight = img.naturalHeight || 1; const resizeMode = document.getElementById('img-resize-mode').value; let targetW = item.origWidth; let targetH = item.origHeight; if (resizeMode === 'scale-75') { targetW = Math.round(targetW * 0.75); targetH = Math.round(targetH * 0.75); } else if (resizeMode === 'scale-50') { targetW = Math.round(targetW * 0.50); targetH = Math.round(targetH * 0.50); } else if (resizeMode === 'scale-25') { targetW = Math.round(targetW * 0.25); targetH = Math.round(targetH * 0.25); } else if (resizeMode === 'max-width') { const maxW = parseInt(document.getElementById('img-max-width').value, 10) || 1280; if (targetW > maxW) { const ratio = maxW / targetW; targetW = maxW; targetH = Math.round(targetH * ratio); } } targetW = Math.max(1, targetW); targetH = Math.max(1, targetH); item.compWidth = targetW; item.compHeight = targetH; const canvas = document.createElement('canvas'); canvas.width = targetW; canvas.height = targetH; const ctx = canvas.getContext('2d'); const formatSelect = document.getElementById('img-format').value; let outMime = formatSelect; if (formatSelect === 'auto') { outMime = item.file.type === 'image/png' ? 'image/webp' : (item.file.type || 'image/jpeg'); } if (outMime === 'image/jpeg') { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, targetW, targetH); } ctx.drawImage(img, 0, 0, targetW, targetH); const quality = Math.min(1, Math.max(0.1, (parseInt(document.getElementById('img-quality').value, 10) || 80) / 100)); canvas.toBlob((blob) => { if (item.compUrl && item.compUrl !== item.origUrl) { URL.revokeObjectURL(item.compUrl); } const sameDim = (targetW === item.origWidth && targetH === item.origHeight); const sameFormat = (outMime === item.file.type); if (!blob || (sameDim && sameFormat && blob.size > item.file.size)) { item.compBlob = item.file; item.compUrl = item.origUrl; } else { item.compBlob = blob; item.compUrl = URL.createObjectURL(blob); } const finalMime = item.compBlob.type || outMime || 'image/jpeg'; const generated = generateCompressedImageName(finalMime, item.randomCode); item.randomCode = generated.code; item.outName = generated.filename; resolve(); }, outMime, quality); } catch (innerErr) { reject(innerErr); } }; img.src = item.origUrl; } catch (err) { reject(err); } }); } async function recompressAllImages() { if (imageItems.length === 0) return; const progressWrapper = document.getElementById('img-progress-wrapper'); const progressBar = document.getElementById('img-progress-bar'); const progressPercent = document.getElementById('img-progress-percent'); progressWrapper.classList.remove('hidden'); for (let i = 0; i < imageItems.length; i++) { try { await compressSingleImageItem(imageItems[i]); } catch (err) { console.error(err); } const pct = Math.round(((i + 1) / imageItems.length) * 100); progressBar.style.width = `${pct}%`; progressPercent.textContent = `${pct}%`; } setTimeout(() => progressWrapper.classList.add('hidden'), 300); renderImageList(); } function renderImageList() { const container = document.getElementById('img-list-container'); const summaryBox = document.getElementById('img-summary-box'); const badge = document.getElementById('badge-count-img'); if (imageItems.length === 0) { summaryBox.classList.add('hidden'); badge.classList.add('hidden'); container.innerHTML = ` <div id="img-empty-state" class="bg-slate-900/30 border border-slate-800/60 rounded-2xl p-10 text-center"><i data-lucide="images" class="w-10 h-10 text-slate-600 mx-auto mb-2"></i><p class="text-sm text-slate-400">Belum ada gambar yang dipilih.</p></div> `; refreshIcons(); return; } summaryBox.classList.remove('hidden'); badge.classList.remove('hidden'); badge.textContent = imageItems.length; let totalOrig = 0; let totalComp = 0; container.innerHTML = imageItems.map(item => { const origSize = item.file.size; const compSize = item.compBlob ? item.compBlob.size : origSize; totalOrig += origSize; totalComp += compSize; const diff = origSize - compSize; const pct = origSize > 0 ? Math.round((diff / origSize) * 100) : 0; const badgeColor = pct > 0 ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 'bg-slate-800 text-slate-400 border-slate-700'; const pctText = pct > 0 ? `-${pct}%` : 'Optimal'; const formatBadge = ((item.compBlob.type || 'image/jpeg').split('/')[1] || 'img').toUpperCase(); return ` <div class="bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition shadow-md"><div class="flex items-center gap-4 min-w-0 w-full sm:w-auto"><button type="button" onclick="openCompareModal('${item.id}')" class="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-950 border border-slate-800 shrink-0 group"><img src="${item.compUrl}" alt="${item.outName}" class="w-full h-full object-cover"><div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition"><i data-lucide="zoom-in" class="w-4 h-4 text-white"></i></div></button><div class="min-w-0 flex-1"><div class="flex items-center gap-2"><h4 class="font-semibold text-sm text-white truncate" title="${item.outName}">${item.outName}</h4><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-500/20 text-brand-300 border border-brand-500/30">${formatBadge}</span></div><p class="text-xs text-slate-500 mt-0.5">${item.origWidth}×${item.origHeight}px → ${item.compWidth}×${item.compHeight}px</p><div class="flex items-center gap-2 mt-1.5 text-xs flex-wrap"><span class="text-slate-400 line-through">${formatBytes(origSize)}</span><span class="text-slate-600">→</span><span class="font-bold text-emerald-400">${formatBytes(compSize)}</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeColor}">${pctText}</span></div></div></div><div class="flex items-center gap-2 w-full sm:w-auto justify-end border-t sm:border-t-0 border-slate-800 pt-3 sm:pt-0"><button type="button" onclick="openCompareModal('${item.id}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Bandingkan </button><a href="${item.compUrl}" download="${item.outName}" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-brand-600/20 transition"><i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh </a><button type="button" onclick="removeImageItem('${item.id}')" class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center transition" title="Hapus"><i data-lucide="x" class="w-4 h-4"></i></button></div></div> `; }).join(''); const totalSaved = Math.max(0, totalOrig - totalComp); const totalPct = totalOrig > 0 ? Math.round((totalSaved / totalOrig) * 100) : 0; document.getElementById('img-total-orig').textContent = formatBytes(totalOrig); document.getElementById('img-total-comp').textContent = formatBytes(totalComp); document.getElementById('img-total-saved').textContent = `${formatBytes(totalSaved)} (-${totalPct}%)`; refreshIcons(); } function removeImageItem(id) { const idx = imageItems.findIndex(x => x.id === id); if (idx !== -1) { const item = imageItems[idx]; if (item.compUrl && item.compUrl !== item.origUrl) URL.revokeObjectURL(item.compUrl); URL.revokeObjectURL(item.origUrl); imageItems.splice(idx, 1); renderImageList(); } } function clearAllImages() { imageItems.forEach(item => { if (item.compUrl && item.compUrl !== item.origUrl) URL.revokeObjectURL(item.compUrl); URL.revokeObjectURL(item.origUrl); }); imageItems = []; renderImageList(); showToast('Daftar gambar dibersihkan.', 'info'); } async function downloadAllImagesZip() { if (imageItems.length === 0) return; try { showToast('Mengemas semua gambar ke .ZIP...', 'info'); const zip = new JSZip(); imageItems.forEach(item => zip.file(item.outName, item.compBlob)); const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } }); const url = URL.createObjectURL(zipBlob); const a = document.createElement('a'); a.href = url; a.download = `KompresKita_Gambar_${Date.now()}.zip`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); showToast('Arsip ZIP gambar berhasil diunduh!', 'success'); } catch (err) { console.error(err); showToast('Gagal membuat file ZIP gambar.', 'error'); } } function openCompareModal(id) { const item = imageItems.find(x => x.id === id); if (!item) return; document.getElementById('modal-title').textContent = item.outName; document.getElementById('modal-orig-img').src = item.origUrl; document.getElementById('modal-comp-img').src = item.compUrl; document.getElementById('modal-orig-size').textContent = formatBytes(item.file.size); document.getElementById('modal-comp-size').textContent = formatBytes(item.compBlob.size); document.getElementById('modal-orig-dim').textContent = `${item.origWidth} × ${item.origHeight} px (${item.file.type || 'image'})`; document.getElementById('modal-comp-dim').textContent = `${item.compWidth} × ${item.compHeight} px (${item.compBlob.type || 'image'})`; const savedPct = item.file.size > 0 ? Math.round(((item.file.size - item.compBlob.size) / item.file.size) * 100) : 0; document.getElementById('modal-comp-badge').textContent = savedPct > 0 ? `-${savedPct}%` : '0%'; const dlBtn = document.getElementById('modal-download-btn'); dlBtn.href = item.compUrl; dlBtn.download = item.outName; document.getElementById('compare-modal').classList.remove('hidden'); refreshIcons(); } function closeCompareModal() { document.getElementById('compare-modal').classList.add('hidden'); } // ========================================== // 2. PDF COMPRESSION MODULE // ========================================== let currentPdfFile = null; let currentPdfDoc = null; let compressedPdfUrl = null; function isPdfFile(file) { if (!file) return false; if ((file.type || '').toLowerCase() === 'application/pdf') return true; return file.name.toLowerCase().endsWith('.pdf'); } function applyPdfPreset(preset) { const qSlider = document.getElementById('pdf-quality-slider'); const sSlider = document.getElementById('pdf-scale-slider'); const qLabel = document.getElementById('pdf-quality-label'); const sLabel = document.getElementById('pdf-scale-label'); if (preset === 'extreme') { qSlider.value = 45; sSlider.value = 0.95; } else if (preset === 'recommended') { qSlider.value = 65; sSlider.value = 1.25; } else if (preset === 'high') { qSlider.value = 82; sSlider.value = 1.55; } qLabel.textContent = qSlider.value + '%'; sLabel.textContent = sSlider.value + 'x'; } async function handlePdfFile(file) { if (!isPdfFile(file)) { showToast('Format tidak didukung. Harap pilih file berekstensi .pdf.', 'error'); return; } currentPdfFile = file; document.getElementById('pdf-work-card').classList.remove('hidden'); document.getElementById('pdf-result-box').classList.add('hidden'); document.getElementById('pdf-filename').textContent = file.name; document.getElementById('pdf-orig-size').textContent = `Ukuran Asli: ${formatBytes(file.size)}`; document.getElementById('pdf-page-count').textContent = 'Membaca dokumen...'; try { const arrayBuffer = await file.arrayBuffer(); currentPdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise; document.getElementById('pdf-page-count').textContent = `${currentPdfDoc.numPages} Halaman`; const page = await currentPdfDoc.getPage(1); const viewport = page.getViewport({ scale: 1.0 }); const canvas = document.getElementById('pdf-preview-canvas'); const ctx = canvas.getContext('2d'); canvas.width = viewport.width; canvas.height = viewport.height; await page.render({ canvasContext: ctx, viewport }).promise; showToast('Dokumen PDF siap dikompresi!', 'info'); } catch (err) { console.error(err); currentPdfDoc = null; document.getElementById('pdf-page-count').textContent = 'Gagal memuat PDF'; showToast('Gagal membaca file PDF. Pastikan file tidak rusak atau diproteksi kata sandi.', 'error'); } } async function startPdfCompression() { if (!currentPdfDoc || !currentPdfFile) { showToast('Silakan pilih file PDF terlebih dahulu.', 'error'); return; } const btn = document.getElementById('btn-compress-pdf'); const progressBox = document.getElementById('pdf-progress-box'); const progressBar = document.getElementById('pdf-progress-bar'); const progressStatus = document.getElementById('pdf-progress-status'); const progressPercent = document.getElementById('pdf-progress-percent'); const resultBox = document.getElementById('pdf-result-box'); btn.disabled = true; btn.classList.add('opacity-50', 'cursor-not-allowed'); progressBox.classList.remove('hidden'); resultBox.classList.add('hidden'); try { const quality = parseInt(document.getElementById('pdf-quality-slider').value, 10) / 100; const scale = parseFloat(document.getElementById('pdf-scale-slider').value); const numPages = currentPdfDoc.numPages; const { jsPDF } = window.jspdf; let pdfOut = null; for (let pageNum = 1; pageNum <= numPages; pageNum++) { progressStatus.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Mengompresi halaman ${pageNum} dari ${numPages}...`; refreshIcons(); const pct = Math.round(((pageNum - 1) / numPages) * 100); progressBar.style.width = `${pct}%`; progressPercent.textContent = `${pct}%`; const page = await currentPdfDoc.getPage(pageNum); const origViewport = page.getViewport({ scale: 1.0 }); const renderViewport = page.getViewport({ scale }); const tempCanvas = document.createElement('canvas'); tempCanvas.width = renderViewport.width; tempCanvas.height = renderViewport.height; const ctx = tempCanvas.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height); await page.render({ canvasContext: ctx, viewport: renderViewport }).promise; const imgData = tempCanvas.toDataURL('image/jpeg', quality); const orientation = origViewport.width > origViewport.height ? 'l' : 'p'; if (pageNum === 1) { pdfOut = new jsPDF({ orientation, unit: 'pt', format: [origViewport.width, origViewport.height], compress: true }); } else { pdfOut.addPage([origViewport.width, origViewport.height], orientation); } pdfOut.addImage(imgData, 'JPEG', 0, 0, origViewport.width, origViewport.height, undefined, 'FAST'); await new Promise(r => setTimeout(r, 15)); } progressBar.style.width = '100%'; progressPercent.textContent = '100%'; const outBlob = pdfOut.output('blob'); if (compressedPdfUrl) URL.revokeObjectURL(compressedPdfUrl); compressedPdfUrl = URL.createObjectURL(outBlob); const origSize = currentPdfFile.size; const newSize = outBlob.size; const savedBytes = origSize - newSize; const savedPct = origSize > 0 ? Math.round((savedBytes / origSize) * 100) : 0; document.getElementById('pdf-res-before').textContent = formatBytes(origSize); document.getElementById('pdf-res-after').textContent = formatBytes(newSize); document.getElementById('pdf-res-saved').textContent = savedPct > 0 ? `-${savedPct}% (${formatBytes(savedBytes)})` : '0%'; document.getElementById('pdf-res-note').textContent = outBlob.size >= origSize ? 'PDF asli sudah optimal. Coba pilih Mode Ekstrem jika ingin ukuran lebih kecil.' : 'PDF berhasil diperkecil dengan nama file tetap sama.'; const dlLink = document.getElementById('pdf-download-link'); dlLink.href = compressedPdfUrl; dlLink.download = currentPdfFile.name; resultBox.classList.remove('hidden'); showToast('Kompresi PDF selesai!', 'success'); } catch (error) { console.error(error); showToast('Terjadi kesalahan saat mengompresi PDF.', 'error'); } finally { btn.disabled = false; btn.classList.remove('opacity-50', 'cursor-not-allowed'); setTimeout(() => progressBox.classList.add('hidden'), 500); } } // ========================================== // 3. ZIP ARCHIVER MODULE // ========================================== let zipQueue = []; function handleZipFiles(files) { try { const arr = Array.from(files || []); if (arr.length === 0) return; arr.forEach(file => { zipQueue.push({ id: 'zip-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6), file }); }); renderZipQueue(); showToast(`${arr.length} file ditambahkan ke daftar ZIP.`, 'info'); } catch (err) { console.error(err); showToast('Gagal menambahkan file ke antrean ZIP.', 'error'); } } function renderZipQueue() { const listEl = document.getElementById('zip-file-list'); const badge = document.getElementById('badge-count-zip'); if (zipQueue.length === 0) { badge.classList.add('hidden'); listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Belum ada file di dalam daftar antrean ZIP.</div>`; document.getElementById('zip-total-orig').textContent = '0 B'; document.getElementById('zip-result-stat').classList.add('hidden'); return; } badge.classList.remove('hidden'); badge.textContent = zipQueue.length; let totalBytes = 0; listEl.innerHTML = zipQueue.map(item => { totalBytes += item.file.size; return ` <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs"><div class="flex items-center gap-2.5 min-w-0"><i data-lucide="file" class="w-4 h-4 text-amber-400 shrink-0"></i><span class="text-slate-200 font-medium truncate">${item.file.name}</span></div><div class="flex items-center gap-3 shrink-0"><span class="text-slate-400">${formatBytes(item.file.size)}</span><button type="button" onclick="removeZipItem('${item.id}')" class="text-slate-500 hover:text-rose-400"><i data-lucide="x" class="w-4 h-4"></i></button></div></div> `; }).join(''); document.getElementById('zip-total-orig').textContent = formatBytes(totalBytes); refreshIcons(); } function removeZipItem(id) { zipQueue = zipQueue.filter(x => x.id !== id); renderZipQueue(); } function clearZipFiles() { zipQueue = []; renderZipQueue(); } async function generateZipArchive() { if (zipQueue.length === 0) { showToast('Tambahkan minimal 1 file terlebih dahulu.', 'error'); return; } const progressWrapper = document.getElementById('zip-progress-wrapper'); const progressBar = document.getElementById('zip-progress-bar'); const progressText = document.getElementById('zip-progress-text'); try { const zip = new JSZip(); const level = parseInt(document.getElementById('zip-level').value, 10) || 9; const autoMinify = document.getElementById('zip-auto-minify').checked; const archiveName = document.getElementById('zip-archive-name').value.trim() || 'Arsip_KompresKita'; progressWrapper.classList.remove('hidden'); for (const item of zipQueue) { const ext = (item.file.name.split('.').pop() || '').toLowerCase(); if (autoMinify && ['json', 'css', 'html', 'htm', 'svg', 'xml'].includes(ext)) { const rawText = await item.file.text(); zip.file(item.file.name, minifyStringContent(rawText, ext)); } else { zip.file(item.file.name, item.file); } } const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level } }, (metadata) => { const pct = Math.round(metadata.percent); progressBar.style.width = `${pct}%`; progressText.textContent = `${pct}%`; }); document.getElementById('zip-result-stat').classList.remove('hidden'); document.getElementById('zip-total-after').textContent = formatBytes(zipBlob.size); const url = URL.createObjectURL(zipBlob); const a = document.createElement('a'); a.href = url; a.download = `${archiveName}.zip`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); showToast('Arsip ZIP berhasil dibuat dan diunduh!', 'success'); } catch (err) { console.error(err); showToast('Terjadi kendala saat membuat arsip ZIP.', 'error'); } finally { setTimeout(() => progressWrapper.classList.add('hidden'), 500); } } // ========================================== // 4. CODE MINIFIER MODULE // ========================================== let currentCodeFilename = 'kode-kompres.txt'; function minifyStringContent(text, ext) { try { if (ext === 'json') { return JSON.stringify(JSON.parse(text)); } else if (ext === 'css') { return text .replace(/\/\*[\s\S]*?\*\//g, '') .replace(/\s+/g, ' ') .replace(/\s*([{}:;,>+~])\s*/g, '$1') .replace(/;}/g, '}') .trim(); } else if (ext === 'html' || ext === 'htm' || ext === 'svg' || ext === 'xml') { return text .replace(//g, '') .replace(/>\s+</g, '><') .replace(/\s{2,}/g, ' ') .trim(); } else if (ext === 'js') { return text .replace(/\/\*[\s\S]*?\*\//g, '') .replace(/^\s*\/\/.*$/gm, '') .replace(/\s+/g, ' ') .trim(); } } catch (e) { return text; } return text; } async function loadCodeFile(file) { if (!file) return; try { currentCodeFilename = file.name; const text = await file.text(); document.getElementById('minify-input').value = text; const ext = (file.name.split('.').pop() || '').toLowerCase(); const select = document.getElementById('minify-type'); select.value = ['json', 'css', 'html', 'js'].includes(ext) ? ext : 'auto'; updateCodeStats(); showToast(`File ${file.name} berhasil dimuat.`, 'info'); } catch (err) { console.error(err); showToast('Gagal membaca file kode.', 'error'); } } function insertSampleCode() { const sample = `{\n "aplikasi": "KompresKita",\n "versi": "2.1.0",\n "privasi_lokal": true,\n "fitur": [\n "Kompresi Gambar Batch",\n "Kompresi PDF Multi-Halaman",\n "Arsip ZIP Level 9",\n "Minifikasi Kode"\n ]\n}`; document.getElementById('minify-input').value = sample; document.getElementById('minify-type').value = 'json'; currentCodeFilename = 'data-sampel.json'; updateCodeStats(); } function updateCodeStats(origLen = null, minLen = null) { const input = document.getElementById('minify-input').value; const byteLen = new Blob([input]).size; const oSize = origLen !== null ? origLen : byteLen; const mSize = minLen !== null ? minLen : byteLen; document.getElementById('code-orig-size').textContent = formatBytes(oSize); document.getElementById('code-min-size').textContent = formatBytes(mSize); const saved = oSize > 0 ? Math.max(0, Math.round(((oSize - mSize) / oSize) * 100)) : 0; document.getElementById('code-saved-badge').textContent = `-${saved}%`; } function processMinifyCode() { try { const textarea = document.getElementById('minify-input'); const raw = textarea.value; if (!raw.trim()) { showToast('Masukkan atau muat teks/kode terlebih dahulu.', 'error'); return; } const origBytes = new Blob([raw]).size; let type = document.getElementById('minify-type').value; if (type === 'auto') { const trimmed = raw.trim(); if (trimmed.startsWith('{') || trimmed.startsWith('[')) type = 'json'; else if (trimmed.startsWith('<')) type = 'html'; else if (trimmed.includes('{') && trimmed.includes(':') && trimmed.includes(';')) type = 'css'; else type = 'js'; } const minified = minifyStringContent(raw, type); textarea.value = minified; const newBytes = new Blob([minified]).size; updateCodeStats(origBytes, newBytes); showToast('Kode berhasil diperkecil (minified)!', 'success'); } catch (err) { console.error(err); showToast('Gagal meminifikasi kode.', 'error'); } } function copyMinifiedCode() { const textarea = document.getElementById('minify-input'); if (!textarea.value) return; textarea.select(); document.execCommand('copy'); showToast('Kode tersalin ke clipboard!', 'success'); } function downloadMinifiedFile() { const content = document.getElementById('minify-input').value; if (!content.trim()) { showToast('Tidak ada konten untuk diunduh.', 'error'); return; } const blob = new Blob([content], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `min-${currentCodeFilename}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); } // ========================================== // INITIALIZE ALL INPUTS & DROPZONES SAFELY // ========================================== window.addEventListener('DOMContentLoaded', () => { refreshIcons(); // Safe change listeners with immediate value reset const imgInput = document.getElementById('img-file-input'); imgInput.addEventListener('change', (e) => { if (e.target.files && e.target.files.length > 0) { handleImageFiles(e.target.files); } e.target.value = ''; }); const pdfInput = document.getElementById('pdf-file-input'); pdfInput.addEventListener('change', (e) => { if (e.target.files && e.target.files.length > 0) { handlePdfFile(e.target.files[0]); } e.target.value = ''; }); const zipInput = document.getElementById('zip-file-input'); zipInput.addEventListener('change', (e) => { if (e.target.files && e.target.files.length > 0) { handleZipFiles(e.target.files); } e.target.value = ''; }); const codeInput = document.getElementById('code-file-input'); codeInput.addEventListener('change', (e) => { if (e.target.files && e.target.files.length > 0) { loadCodeFile(e.target.files[0]); } e.target.value = ''; }); // Drag & Drop bindings setupDropzone('img-dropzone', handleImageFiles); setupDropzone('pdf-dropzone', (files) => handlePdfFile(files[0])); setupDropzone('zip-dropzone', handleZipFiles); }); </script></body></html>
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KompresKita - Kompres Gambar, PDF, ZIP & Kode 100% Lokal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- JSZip Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- PDF.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- jsPDF Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .drop-zone-active {
+            border-color: #6366f1 !important;
+            background-color: rgba(99, 102, 241, 0.12) !important;
+            transform: scale(1.01);
+        }
+        input[type=range] {
+            accent-color: #6366f1;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Image Comparison Modal -->
+    <div id="compare-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+                <div class="min-w-0">
+                    <h3 id="modal-title" class="font-semibold text-lg text-white truncate max-w-md">Pratinjau Perbandingan</h3>
+                    <p class="text-xs text-slate-400">Bandingkan kualitas visual sebelum dan sesudah dikompresi</p>
+                </div>
+                <button type="button" onclick="closeCompareModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 items-center">
+                <!-- Original -->
+                <div class="flex flex-col items-center bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                    <div class="w-full flex justify-between items-center mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-slate-800 text-slate-300">Gambar Asli</span>
+                        <span id="modal-orig-size" class="text-sm font-medium text-slate-400">0 KB</span>
+                    </div>
+                    <div class="w-full h-64 sm:h-80 flex items-center justify-center overflow-hidden rounded-lg bg-slate-900/50">
+                        <img id="modal-orig-img" src="" alt="Original" class="max-h-full max-w-full object-contain">
+                    </div>
+                    <p id="modal-orig-dim" class="mt-2 text-xs text-slate-500"></p>
+                </div>
+                <!-- Compressed -->
+                <div class="flex flex-col items-center bg-slate-950/60 p-4 rounded-xl border border-brand-500/30">
+                    <div class="w-full flex justify-between items-center mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-brand-500/20 text-brand-400 border border-brand-500/30">Hasil Kompresi</span>
+                        <div class="flex items-center gap-2">
+                            <span id="modal-comp-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">-0%</span>
+                            <span id="modal-comp-size" class="text-sm font-semibold text-emerald-400">0 KB</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-64 sm:h-80 flex items-center justify-center overflow-hidden rounded-lg bg-slate-900/50">
+                        <img id="modal-comp-img" src="" alt="Compressed" class="max-h-full max-w-full object-contain">
+                    </div>
+                    <p id="modal-comp-dim" class="mt-2 text-xs text-slate-500"></p>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-slate-950 border-t border-slate-800 flex justify-end gap-3">
+                <button type="button" onclick="closeCompareModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium transition">Tutup</button>
+                <a id="modal-download-btn" href="#" download="" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold flex items-center gap-2 transition shadow-lg shadow-brand-600/25">
+                    <i data-lucide="download" class="w-4 h-4"></i> Unduh Gambar Ini
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center shadow-lg shadow-brand-500/25 shrink-0">
+                    <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-xl tracking-tight text-white">Kompres<span class="text-brand-400">Kita</span></span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-400 border border-brand-500/30 hidden sm:inline">v2.1</span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">Kompresi Gambar, PDF, ZIP & Kode Tanpa Server</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium shrink-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">100% Lokal di Browser</span>
+                <span class="sm:hidden">Lokal</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Hero -->
+        <div class="mb-8 text-center max-w-3xl mx-auto">
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mb-3">
+                Perkecil Ukuran File dengan <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-purple-400">Cepat & Aman</span>
+            </h1>
+            <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                Seluruh pemrosesan berlangsung langsung di perangkat Anda (<span class="text-slate-200 font-medium">Client-Side</span>). File Anda tidak pernah diunggah ke server mana pun.
+            </p>
+        </div>
+
+        <!-- 4 Navigation Tabs -->
+        <div class="flex justify-center mb-8">
+            <div class="inline-flex p-1.5 rounded-2xl bg-slate-900 border border-slate-800 shadow-inner flex-wrap justify-center gap-1 sm:gap-1.5">
+                <button type="button" onclick="switchTab('image')" id="tab-btn-image" class="tab-btn px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-brand-600 text-white shadow-lg shadow-brand-600/30">
+                    <i data-lucide="images" class="w-4 h-4"></i>
+                    <span>Kompres Gambar</span>
+                    <span id="badge-count-img" class="hidden px-1.5 py-0.5 text-[11px] rounded-full bg-white/20 text-white">0</span>
+                </button>
+                <button type="button" onclick="switchTab('pdf')" id="tab-btn-pdf" class="tab-btn px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/60">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>Kompres PDF</span>
+                </button>
+                <button type="button" onclick="switchTab('zip')" id="tab-btn-zip" class="tab-btn px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/60">
+                    <i data-lucide="archive" class="w-4 h-4"></i>
+                    <span>Arsip ZIP</span>
+                    <span id="badge-count-zip" class="hidden px-1.5 py-0.5 text-[11px] rounded-full bg-brand-500/20 text-brand-300">0</span>
+                </button>
+                <button type="button" onclick="switchTab('minify')" id="tab-btn-minify" class="tab-btn px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/60">
+                    <i data-lucide="code-2" class="w-4 h-4"></i>
+                    <span>Minifikasi Kode</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: KOMPRES GAMBAR                      -->
+        <!-- ========================================== -->
+        <section id="tab-image" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Controls -->
+                <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5 lg:sticky lg:top-24">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand-400"></i>
+                            <h2 class="font-bold text-white text-base">Pengaturan Gambar</h2>
+                        </div>
+                        <button type="button" onclick="resetImageSettings()" class="text-xs text-slate-400 hover:text-brand-400 transition">Reset</button>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <label for="img-quality" class="font-medium text-slate-300">Tingkat Kualitas</label>
+                            <span id="img-quality-val" class="font-bold text-brand-400">80%</span>
+                        </div>
+                        <input type="range" id="img-quality" min="10" max="100" value="80" step="2"
+                            class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer"
+                            oninput="document.getElementById('img-quality-val').textContent = this.value + '%'"
+                            onchange="recompressAllImages()">
+                        <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                            <span>Kecil (10%)</span>
+                            <span>Seimbang</span>
+                            <span>Tinggi (100%)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="img-format" class="block text-sm font-medium text-slate-300 mb-2">Format Keluaran</label>
+                        <select id="img-format" onchange="recompressAllImages()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition">
+                            <option value="auto">Otomatis Optimal</option>
+                            <option value="image/webp">WEBP (Paling Hemat - Rekomendasi)</option>
+                            <option value="image/jpeg">JPEG / JPG (Kompatibel Semua)</option>
+                            <option value="image/png">PNG (Mendukung Transparansi)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="img-resize-mode" class="block text-sm font-medium text-slate-300 mb-2">Ubah Ukuran Dimensi</label>
+                        <select id="img-resize-mode" onchange="handleResizeModeChange()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition">
+                            <option value="none">Pertahankan Asli (100%)</option>
+                            <option value="scale-75">Perkecil ke 75%</option>
+                            <option value="scale-50">Perkecil ke 50%</option>
+                            <option value="scale-25">Perkecil ke 25%</option>
+                            <option value="max-width">Atur Lebar Maksimal (px)</option>
+                        </select>
+                    </div>
+
+                    <div id="custom-width-container" class="hidden">
+                        <label for="img-max-width" class="block text-xs font-medium text-slate-400 mb-1.5">Lebar Maksimal (px)</label>
+                        <input type="number" id="img-max-width" value="1280" min="100" max="8000" step="50"
+                            onchange="recompressAllImages()"
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-brand-500">
+                    </div>
+
+                    <!-- Summary Box -->
+                    <div id="img-summary-box" class="hidden pt-4 border-t border-slate-800 space-y-3">
+                        <div class="bg-slate-950/90 border border-slate-800/80 rounded-xl p-3.5 space-y-2">
+                            <div class="flex justify-between text-xs text-slate-400">
+                                <span>Total Asli:</span>
+                                <span id="img-total-orig" class="font-medium text-slate-200">0 KB</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-slate-400">
+                                <span>Total Terkompresi:</span>
+                                <span id="img-total-comp" class="font-bold text-emerald-400">0 KB</span>
+                            </div>
+                            <div class="pt-2 border-t border-slate-800/80 flex justify-between items-center">
+                                <span class="text-xs font-semibold text-slate-300">Penghematan:</span>
+                                <span id="img-total-saved" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">0 B (0%)</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-2">
+                            <button type="button" onclick="downloadAllImagesZip()" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-brand-600/25 transition">
+                                <i data-lucide="archive" class="w-4 h-4"></i> Unduh Semua (.ZIP)
+                            </button>
+                            <button type="button" onclick="clearAllImages()" class="w-full py-2 px-4 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 text-slate-300 font-medium text-xs flex items-center justify-center gap-2 transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Bersihkan Daftar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dropzone & List -->
+                <div class="lg:col-span-8 space-y-6">
+                    <!-- Safe label-based file input without restrictive accept attribute -->
+                    <input type="file" id="img-file-input" multiple class="sr-only">
+                    <label for="img-file-input" id="img-dropzone"
+                        class="block border-2 border-dashed border-slate-700 hover:border-brand-500 bg-slate-900/50 hover:bg-slate-900/90 rounded-2xl p-8 text-center cursor-pointer transition-all duration-200 group">
+                        <div class="w-16 h-16 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-brand-400 mx-auto flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-brand-500 group-hover:text-white transition-all duration-200">
+                            <i data-lucide="upload-cloud" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-bold text-white mb-1">Tarik & Lepas Gambar di Sini</h3>
+                        <p class="text-xs sm:text-sm text-slate-400 mb-4">Atau ketuk area ini untuk memilih banyak file sekaligus</p>
+                        <div class="inline-flex flex-wrap justify-center gap-2 text-[11px] font-medium text-slate-400">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700">JPG / JPEG</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700">PNG</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700">WEBP</span>
+                        </div>
+                    </label>
+
+                    <!-- Progress -->
+                    <div id="img-progress-wrapper" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-4">
+                        <div class="flex justify-between text-xs font-medium mb-2">
+                            <span class="text-brand-400 flex items-center gap-2">
+                                <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Memproses gambar...
+                            </span>
+                            <span id="img-progress-percent" class="text-slate-300">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="img-progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-purple-500 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Image List -->
+                    <div id="img-list-container" class="space-y-3">
+                        <div id="img-empty-state" class="bg-slate-900/30 border border-slate-800/60 rounded-2xl p-10 text-center">
+                            <i data-lucide="images" class="w-10 h-10 text-slate-600 mx-auto mb-2"></i>
+                            <p class="text-sm text-slate-400">Belum ada gambar yang dipilih.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: KOMPRES PDF                         -->
+        <!-- ========================================== -->
+        <section id="tab-pdf" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- PDF Settings -->
+                <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+                    <div class="flex items-center gap-2.5 border-b border-slate-800 pb-4">
+                        <i data-lucide="file-text" class="w-4 h-4 text-rose-400"></i>
+                        <h2 class="font-bold text-white text-base">Pengaturan Kompresi PDF</h2>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <label class="block text-sm font-medium text-slate-300">Mode Preset Kompresi</label>
+
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-slate-950/60 cursor-pointer hover:border-brand-500/50 transition">
+                            <input type="radio" name="pdf-preset" value="extreme" onchange="applyPdfPreset('extreme')" class="mt-1 accent-brand-500">
+                            <div>
+                                <div class="text-sm font-semibold text-white">Ekstrem (Ukuran Terkecil)</div>
+                                <p class="text-xs text-slate-400">Kualitas 45%, Skala 0.95x.</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-brand-500/50 bg-brand-500/5 cursor-pointer transition">
+                            <input type="radio" name="pdf-preset" value="recommended" checked onchange="applyPdfPreset('recommended')" class="mt-1 accent-brand-500">
+                            <div>
+                                <div class="text-sm font-semibold text-white flex items-center gap-2">
+                                    Seimbang <span class="text-[10px] px-2 py-0.5 rounded bg-brand-500/20 text-brand-300">Default</span>
+                                </div>
+                                <p class="text-xs text-slate-400">Kualitas 65%, Skala 1.25x.</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-800 bg-slate-950/60 cursor-pointer hover:border-brand-500/50 transition">
+                            <input type="radio" name="pdf-preset" value="high" onchange="applyPdfPreset('high')" class="mt-1 accent-brand-500">
+                            <div>
+                                <div class="text-sm font-semibold text-white">Kualitas Tinggi</div>
+                                <p class="text-xs text-slate-400">Kualitas 82%, Skala 1.55x.</p>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-800 space-y-4">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-300 font-medium">Kualitas Render JPEG</span>
+                                <span id="pdf-quality-label" class="text-brand-400 font-bold">65%</span>
+                            </div>
+                            <input type="range" id="pdf-quality-slider" min="20" max="95" value="65" step="5"
+                                oninput="document.getElementById('pdf-quality-label').textContent = this.value + '%'"
+                                class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-300 font-medium">Skala Ketajaman (DPI)</span>
+                                <span id="pdf-scale-label" class="text-brand-400 font-bold">1.25x</span>
+                            </div>
+                            <input type="range" id="pdf-scale-slider" min="0.8" max="2.0" value="1.25" step="0.15"
+                                oninput="document.getElementById('pdf-scale-label').textContent = this.value + 'x'"
+                                class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PDF Upload & Workspace -->
+                <div class="lg:col-span-8 space-y-6">
+                    <input type="file" id="pdf-file-input" class="sr-only">
+                    <label for="pdf-file-input" id="pdf-dropzone"
+                        class="block border-2 border-dashed border-slate-700 hover:border-brand-500 bg-slate-900/50 hover:bg-slate-900/90 rounded-2xl p-8 text-center cursor-pointer transition-all duration-200 group">
+                        <div class="w-16 h-16 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 mx-auto flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-rose-500 group-hover:text-white transition-all duration-200">
+                            <i data-lucide="file-up" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-bold text-white mb-1">Pilih atau Tarik File PDF ke Sini</h3>
+                        <p class="text-xs sm:text-sm text-slate-400">Nama file hasil unduhan tetap sama persis dengan nama file asli</p>
+                    </label>
+
+                    <!-- PDF Work Card -->
+                    <div id="pdf-work-card" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6 shadow-xl">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800">
+                            <div class="flex items-center gap-4 min-w-0">
+                                <div class="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0">
+                                    <i data-lucide="file-text" class="w-6 h-6"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 id="pdf-filename" class="font-bold text-white truncate max-w-xs sm:max-w-md">dokumen.pdf</h4>
+                                    <div class="flex items-center gap-3 text-xs text-slate-400 mt-1">
+                                        <span id="pdf-orig-size">Ukuran Asli: 0 MB</span>
+                                        <span>•</span>
+                                        <span id="pdf-page-count" class="text-brand-400 font-medium">Memuat halaman...</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="startPdfCompression()" id="btn-compress-pdf" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-brand-600/25 transition shrink-0">
+                                <i data-lucide="minimize-2" class="w-4 h-4"></i> Kompres PDF Sekarang
+                            </button>
+                        </div>
+
+                        <!-- Progress -->
+                        <div id="pdf-progress-box" class="hidden space-y-2">
+                            <div class="flex justify-between text-xs font-medium">
+                                <span id="pdf-progress-status" class="text-brand-400 flex items-center gap-2">
+                                    <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Mengompresi halaman...
+                                </span>
+                                <span id="pdf-progress-percent" class="text-slate-300">0%</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="pdf-progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-emerald-400 transition-all duration-200" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Result Box -->
+                        <div id="pdf-result-box" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center mb-5">
+                                <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-center">
+                                    <span class="text-xs text-slate-400 block mb-1">Sebelum</span>
+                                    <span id="pdf-res-before" class="text-base font-bold text-slate-200">0 KB</span>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-900 border border-emerald-500/30 text-center">
+                                    <span class="text-xs text-slate-400 block mb-1">Sesudah</span>
+                                    <span id="pdf-res-after" class="text-base font-bold text-emerald-400">0 KB</span>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center">
+                                    <span class="text-xs text-emerald-300 block mb-1">Penghematan</span>
+                                    <span id="pdf-res-saved" class="text-base font-extrabold text-emerald-400">0%</span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-800/80">
+                                <p id="pdf-res-note" class="text-xs text-slate-400"></p>
+                                <a id="pdf-download-link" href="#" download="" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition shrink-0">
+                                    <i data-lucide="download" class="w-4 h-4"></i> Unduh PDF
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Preview -->
+                        <div class="pt-2">
+                            <p class="text-xs font-medium text-slate-400 mb-3">Pratinjau Halaman Pertama:</p>
+                            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex justify-center max-h-96 overflow-hidden">
+                                <canvas id="pdf-preview-canvas" class="max-h-80 w-auto object-contain rounded shadow"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: ARSIP ZIP                           -->
+        <!-- ========================================== -->
+        <section id="tab-zip" class="tab-content hidden space-y-6">
+            <div class="max-w-3xl mx-auto bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center">
+                            <i data-lucide="archive" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-white text-base">Kemas & Kompres ke Arsip .ZIP</h2>
+                            <p class="text-xs text-slate-400">Algoritma DEFLATE Level 9 (Kompresi Maksimal)</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="clearZipFiles()" class="text-xs text-slate-400 hover:text-rose-400 transition">Bersihkan</button>
+                </div>
+
+                <input type="file" id="zip-file-input" multiple class="sr-only">
+                <label for="zip-file-input" id="zip-dropzone"
+                    class="block border-2 border-dashed border-slate-700 hover:border-brand-500 bg-slate-950/60 rounded-xl p-8 text-center cursor-pointer transition group">
+                    <i data-lucide="folder-plus" class="w-10 h-10 text-amber-400 mx-auto mb-2 group-hover:scale-110 transition-transform"></i>
+                    <p class="text-sm font-semibold text-white">Tambah File Apa Saja ke Dalam Arsip</p>
+                    <p class="text-xs text-slate-400 mt-1">Tarik & lepas atau ketuk untuk memilih banyak file</p>
+                </label>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="zip-archive-name" class="block text-xs font-medium text-slate-400 mb-1.5">Nama File Arsip</label>
+                        <div class="flex items-center bg-slate-950 border border-slate-800 rounded-xl overflow-hidden focus-within:border-brand-500">
+                            <input type="text" id="zip-archive-name" value="Arsip_KompresKita" class="w-full bg-transparent px-3.5 py-2 text-sm text-white focus:outline-none">
+                            <span class="px-3 text-xs font-semibold text-slate-500 bg-slate-900 py-2.5 border-l border-slate-800">.zip</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="zip-level" class="block text-xs font-medium text-slate-400 mb-1.5">Tingkat Kompresi</label>
+                        <select id="zip-level" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500">
+                            <option value="9">Level 9 - Maksimal (Paling Kecil)</option>
+                            <option value="6">Level 6 - Normal</option>
+                            <option value="1">Level 1 - Cepat</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer select-none bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <input type="checkbox" id="zip-auto-minify" checked class="rounded accent-brand-500 w-4 h-4">
+                    <span>Otomatis perkecil (minify) file JSON, HTML, CSS, dan SVG di dalam arsip</span>
+                </label>
+
+                <div id="zip-file-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    <div class="text-center py-6 text-xs text-slate-500">Belum ada file di dalam daftar antrean ZIP.</div>
+                </div>
+
+                <div id="zip-progress-wrapper" class="hidden space-y-1.5">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-brand-400 font-medium">Membuat arsip ZIP...</span>
+                        <span id="zip-progress-text" class="text-slate-300">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="zip-progress-bar" class="h-full bg-amber-500 transition-all" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="text-xs space-y-0.5">
+                        <div class="text-slate-400">Total Ukuran Asli: <span id="zip-total-orig" class="font-semibold text-white">0 B</span></div>
+                        <div id="zip-result-stat" class="hidden text-emerald-400 font-semibold">Ukuran ZIP: <span id="zip-total-after">0 B</span></div>
+                    </div>
+                    <button type="button" onclick="generateZipArchive()" id="btn-create-zip" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition">
+                        <i data-lucide="download" class="w-4 h-4"></i> Buat & Unduh .ZIP
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: MINIFIKASI KODE                     -->
+        <!-- ========================================== -->
+        <section id="tab-minify" class="tab-content hidden space-y-6">
+            <div class="max-w-3xl mx-auto bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 text-brand-400 flex items-center justify-center">
+                            <i data-lucide="code-2" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-white text-base">Minifikasi Teks & Kode</h2>
+                            <p class="text-xs text-slate-400">Hapus spasi berlebih & komentar pada JSON, HTML, CSS, dan JS</p>
+                        </div>
+                    </div>
+                    <input type="file" id="code-file-input" class="sr-only">
+                    <label for="code-file-input" class="text-xs font-medium text-brand-400 hover:text-brand-300 cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-500/10 border border-brand-500/20 transition">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i> Muat File
+                    </label>
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                    <select id="minify-type" class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs font-medium text-slate-200 focus:outline-none focus:border-brand-500">
+                        <option value="auto">Deteksi Otomatis</option>
+                        <option value="json">JSON Data</option>
+                        <option value="css">CSS Stylesheet</option>
+                        <option value="html">HTML / SVG / XML</option>
+                        <option value="js">JavaScript</option>
+                    </select>
+                    <button type="button" onclick="insertSampleCode()" class="text-xs text-slate-400 hover:text-white underline">Isi Contoh Kode</button>
+                </div>
+
+                <textarea id="minify-input" rows="9" placeholder="Tempelkan kode JSON, HTML, CSS, atau JS di sini, atau klik 'Muat File' di atas..."
+                    oninput="updateCodeStats()"
+                    class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm font-mono text-slate-200 focus:outline-none focus:border-brand-500 resize-y"></textarea>
+
+                <div class="flex items-center justify-between text-xs bg-slate-950 px-4 py-3 rounded-xl border border-slate-800">
+                    <span class="text-slate-400">Awal: <strong id="code-orig-size" class="text-slate-200">0 B</strong></span>
+                    <span class="text-slate-400">Hasil: <strong id="code-min-size" class="text-emerald-400">0 B</strong></span>
+                    <span id="code-saved-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">0%</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button type="button" onclick="processMinifyCode()" class="sm:col-span-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-brand-600/20">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> Minify Sekarang
+                    </button>
+                    <button type="button" onclick="copyMinifiedCode()" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm flex items-center justify-center gap-2 transition">
+                        <i data-lucide="copy" class="w-4 h-4"></i> Salin
+                    </button>
+                </div>
+
+                <button type="button" onclick="downloadMinifiedFile()" class="w-full py-2.5 px-4 rounded-xl border border-slate-700 hover:border-brand-500 text-slate-300 hover:text-white text-xs font-medium flex items-center justify-center gap-2 transition">
+                    <i data-lucide="download" class="w-4 h-4"></i> Unduh sebagai File
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 bg-slate-950 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-500"></i>
+                <span>Privasi Terjamin: Seluruh pemrosesan berjalan 100% lokal di browser Anda.</span>
+            </div>
+            <div>
+                KompresKita &copy; 2026 &bull; <span class="text-slate-300 font-semibold">alf</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Script -->
+    <script>
+        // Render Lucide Icons
+        function refreshIcons() {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        // Configure PDF.js worker
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        // ==========================================
+        // UTILITIES
+        // ==========================================
+        function formatBytes(bytes, decimals = 2) {
+            if (!bytes || bytes <= 0 || isNaN(bytes)) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(decimals)) + ' ' + sizes[i];
+        }
+
+        function generateCompressedImageName(mimeType, existingCode = null) {
+            const extMap = {
+                'image/jpeg': '.jpg',
+                'image/jpg': '.jpg',
+                'image/webp': '.webp',
+                'image/png': '.png'
+            };
+            const ext = extMap[mimeType] || '.jpg';
+            let code = existingCode;
+            if (!code) {
+                const now = new Date();
+                const yyyy = now.getFullYear();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                const rand6 = Math.floor(100000 + Math.random() * 900000);
+                code = `${yyyy}${mm}${dd}_${rand6}`;
+            }
+            return {
+                code,
+                filename: `${code}-kompres${ext}`
+            };
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-slate-900 border-emerald-500/40 text-emerald-400',
+                error: 'bg-slate-900 border-rose-500/40 text-rose-400',
+                info: 'bg-slate-900 border-brand-500/40 text-brand-400'
+            };
+            const iconNames = {
+                success: 'check-circle-2',
+                error: 'alert-circle',
+                info: 'info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <i data-lucide="${iconNames[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
+                <span class="text-xs font-medium text-slate-200 leading-snug">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            refreshIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white', 'shadow-lg', 'shadow-brand-600/30');
+                btn.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-slate-800/60');
+            });
+
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-slate-800/60');
+                activeBtn.classList.add('bg-brand-600', 'text-white', 'shadow-lg', 'shadow-brand-600/30');
+            }
+        }
+
+        function setupDropzone(zoneId, callback) {
+            const zone = document.getElementById(zoneId);
+            if (!zone) return;
+
+            ['dragenter', 'dragover'].forEach(evt => {
+                zone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zone.classList.add('drop-zone-active');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evt => {
+                zone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zone.classList.remove('drop-zone-active');
+                });
+            });
+
+            zone.addEventListener('drop', (e) => {
+                try {
+                    const files = e.dataTransfer ? e.dataTransfer.files : null;
+                    if (files && files.length > 0) {
+                        callback(files);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal membaca file yang dijatuhkan (drop).', 'error');
+                }
+            });
+        }
+
+        // ==========================================
+        // 1. IMAGE COMPRESSION MODULE
+        // ==========================================
+        let imageItems = [];
+
+        function isSupportedImageFile(file) {
+            if (!file) return false;
+            const validMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+            if (validMimes.includes((file.type || '').toLowerCase())) return true;
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            return ['jpg', 'jpeg', 'png', 'webp'].includes(ext);
+        }
+
+        function handleResizeModeChange() {
+            const mode = document.getElementById('img-resize-mode').value;
+            const customContainer = document.getElementById('custom-width-container');
+            if (mode === 'max-width') customContainer.classList.remove('hidden');
+            else customContainer.classList.add('hidden');
+            recompressAllImages();
+        }
+
+        function resetImageSettings() {
+            document.getElementById('img-quality').value = 80;
+            document.getElementById('img-quality-val').textContent = '80%';
+            document.getElementById('img-format').value = 'auto';
+            document.getElementById('img-resize-mode').value = 'none';
+            document.getElementById('custom-width-container').classList.add('hidden');
+            recompressAllImages();
+            showToast('Pengaturan gambar dikembalikan ke standar.', 'info');
+        }
+
+        async function handleImageFiles(fileList) {
+            try {
+                const allFiles = Array.from(fileList || []);
+                const validFiles = allFiles.filter(isSupportedImageFile);
+
+                if (validFiles.length === 0) {
+                    showToast('Format tidak didukung. Harap pilih file JPG, PNG, atau WEBP.', 'error');
+                    return;
+                }
+
+                if (validFiles.length < allFiles.length) {
+                    showToast('Sebagian file dilewati karena bukan gambar JPG/PNG/WEBP.', 'info');
+                }
+
+                const progressWrapper = document.getElementById('img-progress-wrapper');
+                const progressBar = document.getElementById('img-progress-bar');
+                const progressPercent = document.getElementById('img-progress-percent');
+                progressWrapper.classList.remove('hidden');
+
+                let successCount = 0;
+
+                for (let i = 0; i < validFiles.length; i++) {
+                    const file = validFiles[i];
+                    try {
+                        const id = 'img-' + Date.now() + '-' + Math.random().toString(36).substring(2, 7);
+                        const origUrl = URL.createObjectURL(file);
+
+                        const item = {
+                            id,
+                            file,
+                            origUrl,
+                            origWidth: 0,
+                            origHeight: 0,
+                            compBlob: file,
+                            compUrl: origUrl,
+                            compWidth: 0,
+                            compHeight: 0,
+                            randomCode: null,
+                            outName: file.name
+                        };
+
+                        await compressSingleImageItem(item);
+                        imageItems.push(item);
+                        successCount++;
+                    } catch (itemErr) {
+                        console.error('Error memproses gambar:', file.name, itemErr);
+                        showToast(`Gagal memproses gambar: ${file.name}`, 'error');
+                    }
+
+                    const pct = Math.round(((i + 1) / validFiles.length) * 100);
+                    progressBar.style.width = `${pct}%`;
+                    progressPercent.textContent = `${pct}%`;
+                }
+
+                setTimeout(() => {
+                    progressWrapper.classList.add('hidden');
+                    progressBar.style.width = '0%';
+                }, 400);
+
+                renderImageList();
+                if (successCount > 0) {
+                    showToast(`${successCount} gambar berhasil dikompresi!`, 'success');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Terjadi kendala saat mengunggah gambar.', 'error');
+            }
+        }
+
+        function compressSingleImageItem(item) {
+            return new Promise((resolve, reject) => {
+                try {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Gagal memuat gambar ke kanvas.'));
+                    img.onload = () => {
+                        try {
+                            item.origWidth = img.naturalWidth || 1;
+                            item.origHeight = img.naturalHeight || 1;
+
+                            const resizeMode = document.getElementById('img-resize-mode').value;
+                            let targetW = item.origWidth;
+                            let targetH = item.origHeight;
+
+                            if (resizeMode === 'scale-75') {
+                                targetW = Math.round(targetW * 0.75);
+                                targetH = Math.round(targetH * 0.75);
+                            } else if (resizeMode === 'scale-50') {
+                                targetW = Math.round(targetW * 0.50);
+                                targetH = Math.round(targetH * 0.50);
+                            } else if (resizeMode === 'scale-25') {
+                                targetW = Math.round(targetW * 0.25);
+                                targetH = Math.round(targetH * 0.25);
+                            } else if (resizeMode === 'max-width') {
+                                const maxW = parseInt(document.getElementById('img-max-width').value, 10) || 1280;
+                                if (targetW > maxW) {
+                                    const ratio = maxW / targetW;
+                                    targetW = maxW;
+                                    targetH = Math.round(targetH * ratio);
+                                }
+                            }
+
+                            targetW = Math.max(1, targetW);
+                            targetH = Math.max(1, targetH);
+                            item.compWidth = targetW;
+                            item.compHeight = targetH;
+
+                            const canvas = document.createElement('canvas');
+                            canvas.width = targetW;
+                            canvas.height = targetH;
+                            const ctx = canvas.getContext('2d');
+
+                            const formatSelect = document.getElementById('img-format').value;
+                            let outMime = formatSelect;
+                            if (formatSelect === 'auto') {
+                                outMime = item.file.type === 'image/png' ? 'image/webp' : (item.file.type || 'image/jpeg');
+                            }
+
+                            if (outMime === 'image/jpeg') {
+                                ctx.fillStyle = '#FFFFFF';
+                                ctx.fillRect(0, 0, targetW, targetH);
+                            }
+
+                            ctx.drawImage(img, 0, 0, targetW, targetH);
+                            const quality = Math.min(1, Math.max(0.1, (parseInt(document.getElementById('img-quality').value, 10) || 80) / 100));
+
+                            canvas.toBlob((blob) => {
+                                if (item.compUrl && item.compUrl !== item.origUrl) {
+                                    URL.revokeObjectURL(item.compUrl);
+                                }
+
+                                const sameDim = (targetW === item.origWidth && targetH === item.origHeight);
+                                const sameFormat = (outMime === item.file.type);
+
+                                if (!blob || (sameDim && sameFormat && blob.size > item.file.size)) {
+                                    item.compBlob = item.file;
+                                    item.compUrl = item.origUrl;
+                                } else {
+                                    item.compBlob = blob;
+                                    item.compUrl = URL.createObjectURL(blob);
+                                }
+
+                                const finalMime = item.compBlob.type || outMime || 'image/jpeg';
+                                const generated = generateCompressedImageName(finalMime, item.randomCode);
+                                item.randomCode = generated.code;
+                                item.outName = generated.filename;
+
+                                resolve();
+                            }, outMime, quality);
+                        } catch (innerErr) {
+                            reject(innerErr);
+                        }
+                    };
+                    img.src = item.origUrl;
+                } catch (err) {
+                    reject(err);
+                }
+            });
+        }
+
+        async function recompressAllImages() {
+            if (imageItems.length === 0) return;
+
+            const progressWrapper = document.getElementById('img-progress-wrapper');
+            const progressBar = document.getElementById('img-progress-bar');
+            const progressPercent = document.getElementById('img-progress-percent');
+            progressWrapper.classList.remove('hidden');
+
+            for (let i = 0; i < imageItems.length; i++) {
+                try {
+                    await compressSingleImageItem(imageItems[i]);
+                } catch (err) {
+                    console.error(err);
+                }
+                const pct = Math.round(((i + 1) / imageItems.length) * 100);
+                progressBar.style.width = `${pct}%`;
+                progressPercent.textContent = `${pct}%`;
+            }
+
+            setTimeout(() => progressWrapper.classList.add('hidden'), 300);
+            renderImageList();
+        }
+
+        function renderImageList() {
+            const container = document.getElementById('img-list-container');
+            const summaryBox = document.getElementById('img-summary-box');
+            const badge = document.getElementById('badge-count-img');
+
+            if (imageItems.length === 0) {
+                summaryBox.classList.add('hidden');
+                badge.classList.add('hidden');
+                container.innerHTML = `
+                    <div id="img-empty-state" class="bg-slate-900/30 border border-slate-800/60 rounded-2xl p-10 text-center">
+                        <i data-lucide="images" class="w-10 h-10 text-slate-600 mx-auto mb-2"></i>
+                        <p class="text-sm text-slate-400">Belum ada gambar yang dipilih.</p>
+                    </div>
+                `;
+                refreshIcons();
+                return;
+            }
+
+            summaryBox.classList.remove('hidden');
+            badge.classList.remove('hidden');
+            badge.textContent = imageItems.length;
+
+            let totalOrig = 0;
+            let totalComp = 0;
+
+            container.innerHTML = imageItems.map(item => {
+                const origSize = item.file.size;
+                const compSize = item.compBlob ? item.compBlob.size : origSize;
+                totalOrig += origSize;
+                totalComp += compSize;
+
+                const diff = origSize - compSize;
+                const pct = origSize > 0 ? Math.round((diff / origSize) * 100) : 0;
+                const badgeColor = pct > 0
+                    ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+                    : 'bg-slate-800 text-slate-400 border-slate-700';
+                const pctText = pct > 0 ? `-${pct}%` : 'Optimal';
+                const formatBadge = ((item.compBlob.type || 'image/jpeg').split('/')[1] || 'img').toUpperCase();
+
+                return `
+                    <div class="bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition shadow-md">
+                        <div class="flex items-center gap-4 min-w-0 w-full sm:w-auto">
+                            <button type="button" onclick="openCompareModal('${item.id}')" class="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-950 border border-slate-800 shrink-0 group">
+                                <img src="${item.compUrl}" alt="${item.outName}" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+                                    <i data-lucide="zoom-in" class="w-4 h-4 text-white"></i>
+                                </div>
+                            </button>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-semibold text-sm text-white truncate" title="${item.outName}">${item.outName}</h4>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-500/20 text-brand-300 border border-brand-500/30">${formatBadge}</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5">${item.origWidth}×${item.origHeight}px → ${item.compWidth}×${item.compHeight}px</p>
+                                <div class="flex items-center gap-2 mt-1.5 text-xs flex-wrap">
+                                    <span class="text-slate-400 line-through">${formatBytes(origSize)}</span>
+                                    <span class="text-slate-600">→</span>
+                                    <span class="font-bold text-emerald-400">${formatBytes(compSize)}</span>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeColor}">${pctText}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 w-full sm:w-auto justify-end border-t sm:border-t-0 border-slate-800 pt-3 sm:pt-0">
+                            <button type="button" onclick="openCompareModal('${item.id}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Bandingkan
+                            </button>
+                            <a href="${item.compUrl}" download="${item.outName}" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-brand-600/20 transition">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh
+                            </a>
+                            <button type="button" onclick="removeImageItem('${item.id}')" class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center transition" title="Hapus">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const totalSaved = Math.max(0, totalOrig - totalComp);
+            const totalPct = totalOrig > 0 ? Math.round((totalSaved / totalOrig) * 100) : 0;
+            document.getElementById('img-total-orig').textContent = formatBytes(totalOrig);
+            document.getElementById('img-total-comp').textContent = formatBytes(totalComp);
+            document.getElementById('img-total-saved').textContent = `${formatBytes(totalSaved)} (-${totalPct}%)`;
+            refreshIcons();
+        }
+
+        function removeImageItem(id) {
+            const idx = imageItems.findIndex(x => x.id === id);
+            if (idx !== -1) {
+                const item = imageItems[idx];
+                if (item.compUrl && item.compUrl !== item.origUrl) URL.revokeObjectURL(item.compUrl);
+                URL.revokeObjectURL(item.origUrl);
+                imageItems.splice(idx, 1);
+                renderImageList();
+            }
+        }
+
+        function clearAllImages() {
+            imageItems.forEach(item => {
+                if (item.compUrl && item.compUrl !== item.origUrl) URL.revokeObjectURL(item.compUrl);
+                URL.revokeObjectURL(item.origUrl);
+            });
+            imageItems = [];
+            renderImageList();
+            showToast('Daftar gambar dibersihkan.', 'info');
+        }
+
+        async function downloadAllImagesZip() {
+            if (imageItems.length === 0) return;
+            try {
+                showToast('Mengemas semua gambar ke .ZIP...', 'info');
+                const zip = new JSZip();
+                imageItems.forEach(item => zip.file(item.outName, item.compBlob));
+                const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+                const url = URL.createObjectURL(zipBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `KompresKita_Gambar_${Date.now()}.zip`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 2000);
+                showToast('Arsip ZIP gambar berhasil diunduh!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal membuat file ZIP gambar.', 'error');
+            }
+        }
+
+        function openCompareModal(id) {
+            const item = imageItems.find(x => x.id === id);
+            if (!item) return;
+
+            document.getElementById('modal-title').textContent = item.outName;
+            document.getElementById('modal-orig-img').src = item.origUrl;
+            document.getElementById('modal-comp-img').src = item.compUrl;
+            document.getElementById('modal-orig-size').textContent = formatBytes(item.file.size);
+            document.getElementById('modal-comp-size').textContent = formatBytes(item.compBlob.size);
+            document.getElementById('modal-orig-dim').textContent = `${item.origWidth} × ${item.origHeight} px (${item.file.type || 'image'})`;
+            document.getElementById('modal-comp-dim').textContent = `${item.compWidth} × ${item.compHeight} px (${item.compBlob.type || 'image'})`;
+
+            const savedPct = item.file.size > 0 ? Math.round(((item.file.size - item.compBlob.size) / item.file.size) * 100) : 0;
+            document.getElementById('modal-comp-badge').textContent = savedPct > 0 ? `-${savedPct}%` : '0%';
+
+            const dlBtn = document.getElementById('modal-download-btn');
+            dlBtn.href = item.compUrl;
+            dlBtn.download = item.outName;
+
+            document.getElementById('compare-modal').classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function closeCompareModal() {
+            document.getElementById('compare-modal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 2. PDF COMPRESSION MODULE
+        // ==========================================
+        let currentPdfFile = null;
+        let currentPdfDoc = null;
+        let compressedPdfUrl = null;
+
+        function isPdfFile(file) {
+            if (!file) return false;
+            if ((file.type || '').toLowerCase() === 'application/pdf') return true;
+            return file.name.toLowerCase().endsWith('.pdf');
+        }
+
+        function applyPdfPreset(preset) {
+            const qSlider = document.getElementById('pdf-quality-slider');
+            const sSlider = document.getElementById('pdf-scale-slider');
+            const qLabel = document.getElementById('pdf-quality-label');
+            const sLabel = document.getElementById('pdf-scale-label');
+
+            if (preset === 'extreme') {
+                qSlider.value = 45;
+                sSlider.value = 0.95;
+            } else if (preset === 'recommended') {
+                qSlider.value = 65;
+                sSlider.value = 1.25;
+            } else if (preset === 'high') {
+                qSlider.value = 82;
+                sSlider.value = 1.55;
+            }
+            qLabel.textContent = qSlider.value + '%';
+            sLabel.textContent = sSlider.value + 'x';
+        }
+
+        async function handlePdfFile(file) {
+            if (!isPdfFile(file)) {
+                showToast('Format tidak didukung. Harap pilih file berekstensi .pdf.', 'error');
+                return;
+            }
+
+            currentPdfFile = file;
+            document.getElementById('pdf-work-card').classList.remove('hidden');
+            document.getElementById('pdf-result-box').classList.add('hidden');
+            document.getElementById('pdf-filename').textContent = file.name;
+            document.getElementById('pdf-orig-size').textContent = `Ukuran Asli: ${formatBytes(file.size)}`;
+            document.getElementById('pdf-page-count').textContent = 'Membaca dokumen...';
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                currentPdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                document.getElementById('pdf-page-count').textContent = `${currentPdfDoc.numPages} Halaman`;
+
+                const page = await currentPdfDoc.getPage(1);
+                const viewport = page.getViewport({ scale: 1.0 });
+                const canvas = document.getElementById('pdf-preview-canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                await page.render({ canvasContext: ctx, viewport }).promise;
+
+                showToast('Dokumen PDF siap dikompresi!', 'info');
+            } catch (err) {
+                console.error(err);
+                currentPdfDoc = null;
+                document.getElementById('pdf-page-count').textContent = 'Gagal memuat PDF';
+                showToast('Gagal membaca file PDF. Pastikan file tidak rusak atau diproteksi kata sandi.', 'error');
+            }
+        }
+
+        async function startPdfCompression() {
+            if (!currentPdfDoc || !currentPdfFile) {
+                showToast('Silakan pilih file PDF terlebih dahulu.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-compress-pdf');
+            const progressBox = document.getElementById('pdf-progress-box');
+            const progressBar = document.getElementById('pdf-progress-bar');
+            const progressStatus = document.getElementById('pdf-progress-status');
+            const progressPercent = document.getElementById('pdf-progress-percent');
+            const resultBox = document.getElementById('pdf-result-box');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            progressBox.classList.remove('hidden');
+            resultBox.classList.add('hidden');
+
+            try {
+                const quality = parseInt(document.getElementById('pdf-quality-slider').value, 10) / 100;
+                const scale = parseFloat(document.getElementById('pdf-scale-slider').value);
+                const numPages = currentPdfDoc.numPages;
+
+                const { jsPDF } = window.jspdf;
+                let pdfOut = null;
+
+                for (let pageNum = 1; pageNum <= numPages; pageNum++) {
+                    progressStatus.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Mengompresi halaman ${pageNum} dari ${numPages}...`;
+                    refreshIcons();
+
+                    const pct = Math.round(((pageNum - 1) / numPages) * 100);
+                    progressBar.style.width = `${pct}%`;
+                    progressPercent.textContent = `${pct}%`;
+
+                    const page = await currentPdfDoc.getPage(pageNum);
+                    const origViewport = page.getViewport({ scale: 1.0 });
+                    const renderViewport = page.getViewport({ scale });
+
+                    const tempCanvas = document.createElement('canvas');
+                    tempCanvas.width = renderViewport.width;
+                    tempCanvas.height = renderViewport.height;
+                    const ctx = tempCanvas.getContext('2d');
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+
+                    await page.render({ canvasContext: ctx, viewport: renderViewport }).promise;
+                    const imgData = tempCanvas.toDataURL('image/jpeg', quality);
+                    const orientation = origViewport.width > origViewport.height ? 'l' : 'p';
+
+                    if (pageNum === 1) {
+                        pdfOut = new jsPDF({
+                            orientation,
+                            unit: 'pt',
+                            format: [origViewport.width, origViewport.height],
+                            compress: true
+                        });
+                    } else {
+                        pdfOut.addPage([origViewport.width, origViewport.height], orientation);
+                    }
+
+                    pdfOut.addImage(imgData, 'JPEG', 0, 0, origViewport.width, origViewport.height, undefined, 'FAST');
+                    await new Promise(r => setTimeout(r, 15));
+                }
+
+                progressBar.style.width = '100%';
+                progressPercent.textContent = '100%';
+
+                const outBlob = pdfOut.output('blob');
+                if (compressedPdfUrl) URL.revokeObjectURL(compressedPdfUrl);
+                compressedPdfUrl = URL.createObjectURL(outBlob);
+
+                const origSize = currentPdfFile.size;
+                const newSize = outBlob.size;
+                const savedBytes = origSize - newSize;
+                const savedPct = origSize > 0 ? Math.round((savedBytes / origSize) * 100) : 0;
+
+                document.getElementById('pdf-res-before').textContent = formatBytes(origSize);
+                document.getElementById('pdf-res-after').textContent = formatBytes(newSize);
+                document.getElementById('pdf-res-saved').textContent = savedPct > 0
+                    ? `-${savedPct}% (${formatBytes(savedBytes)})`
+                    : '0%';
+                document.getElementById('pdf-res-note').textContent = outBlob.size >= origSize
+                    ? 'PDF asli sudah optimal. Coba pilih Mode Ekstrem jika ingin ukuran lebih kecil.'
+                    : 'PDF berhasil diperkecil dengan nama file tetap sama.';
+
+                const dlLink = document.getElementById('pdf-download-link');
+                dlLink.href = compressedPdfUrl;
+                dlLink.download = currentPdfFile.name;
+
+                resultBox.classList.remove('hidden');
+                showToast('Kompresi PDF selesai!', 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('Terjadi kesalahan saat mengompresi PDF.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                setTimeout(() => progressBox.classList.add('hidden'), 500);
+            }
+        }
+
+        // ==========================================
+        // 3. ZIP ARCHIVER MODULE
+        // ==========================================
+        let zipQueue = [];
+
+        function handleZipFiles(files) {
+            try {
+                const arr = Array.from(files || []);
+                if (arr.length === 0) return;
+
+                arr.forEach(file => {
+                    zipQueue.push({
+                        id: 'zip-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+                        file
+                    });
+                });
+                renderZipQueue();
+                showToast(`${arr.length} file ditambahkan ke daftar ZIP.`, 'info');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal menambahkan file ke antrean ZIP.', 'error');
+            }
+        }
+
+        function renderZipQueue() {
+            const listEl = document.getElementById('zip-file-list');
+            const badge = document.getElementById('badge-count-zip');
+
+            if (zipQueue.length === 0) {
+                badge.classList.add('hidden');
+                listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">Belum ada file di dalam daftar antrean ZIP.</div>`;
+                document.getElementById('zip-total-orig').textContent = '0 B';
+                document.getElementById('zip-result-stat').classList.add('hidden');
+                return;
+            }
+
+            badge.classList.remove('hidden');
+            badge.textContent = zipQueue.length;
+
+            let totalBytes = 0;
+            listEl.innerHTML = zipQueue.map(item => {
+                totalBytes += item.file.size;
+                return `
+                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <i data-lucide="file" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                            <span class="text-slate-200 font-medium truncate">${item.file.name}</span>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="text-slate-400">${formatBytes(item.file.size)}</span>
+                            <button type="button" onclick="removeZipItem('${item.id}')" class="text-slate-500 hover:text-rose-400">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('zip-total-orig').textContent = formatBytes(totalBytes);
+            refreshIcons();
+        }
+
+        function removeZipItem(id) {
+            zipQueue = zipQueue.filter(x => x.id !== id);
+            renderZipQueue();
+        }
+
+        function clearZipFiles() {
+            zipQueue = [];
+            renderZipQueue();
+        }
+
+        async function generateZipArchive() {
+            if (zipQueue.length === 0) {
+                showToast('Tambahkan minimal 1 file terlebih dahulu.', 'error');
+                return;
+            }
+
+            const progressWrapper = document.getElementById('zip-progress-wrapper');
+            const progressBar = document.getElementById('zip-progress-bar');
+            const progressText = document.getElementById('zip-progress-text');
+
+            try {
+                const zip = new JSZip();
+                const level = parseInt(document.getElementById('zip-level').value, 10) || 9;
+                const autoMinify = document.getElementById('zip-auto-minify').checked;
+                const archiveName = document.getElementById('zip-archive-name').value.trim() || 'Arsip_KompresKita';
+
+                progressWrapper.classList.remove('hidden');
+
+                for (const item of zipQueue) {
+                    const ext = (item.file.name.split('.').pop() || '').toLowerCase();
+                    if (autoMinify && ['json', 'css', 'html', 'htm', 'svg', 'xml'].includes(ext)) {
+                        const rawText = await item.file.text();
+                        zip.file(item.file.name, minifyStringContent(rawText, ext));
+                    } else {
+                        zip.file(item.file.name, item.file);
+                    }
+                }
+
+                const zipBlob = await zip.generateAsync({
+                    type: 'blob',
+                    compression: 'DEFLATE',
+                    compressionOptions: { level }
+                }, (metadata) => {
+                    const pct = Math.round(metadata.percent);
+                    progressBar.style.width = `${pct}%`;
+                    progressText.textContent = `${pct}%`;
+                });
+
+                document.getElementById('zip-result-stat').classList.remove('hidden');
+                document.getElementById('zip-total-after').textContent = formatBytes(zipBlob.size);
+
+                const url = URL.createObjectURL(zipBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${archiveName}.zip`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 2000);
+                showToast('Arsip ZIP berhasil dibuat dan diunduh!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Terjadi kendala saat membuat arsip ZIP.', 'error');
+            } finally {
+                setTimeout(() => progressWrapper.classList.add('hidden'), 500);
+            }
+        }
+
+        // ==========================================
+        // 4. CODE MINIFIER MODULE
+        // ==========================================
+        let currentCodeFilename = 'kode-kompres.txt';
+
+        function minifyStringContent(text, ext) {
+            try {
+                if (ext === 'json') {
+                    return JSON.stringify(JSON.parse(text));
+                } else if (ext === 'css') {
+                    return text
+                        .replace(/\/\*[\s\S]*?\*\//g, '')
+                        .replace(/\s+/g, ' ')
+                        .replace(/\s*([{}:;,>+~])\s*/g, '$1')
+                        .replace(/;}/g, '}')
+                        .trim();
+                } else if (ext === 'html' || ext === 'htm' || ext === 'svg' || ext === 'xml') {
+                    return text
+                        .replace(/<!--[\s\S]*?-->/g, '')
+                        .replace(/>\s+</g, '><')
+                        .replace(/\s{2,}/g, ' ')
+                        .trim();
+                } else if (ext === 'js') {
+                    return text
+                        .replace(/\/\*[\s\S]*?\*\//g, '')
+                        .replace(/^\s*\/\/.*$/gm, '')
+                        .replace(/\s+/g, ' ')
+                        .trim();
+                }
+            } catch (e) {
+                return text;
+            }
+            return text;
+        }
+
+        async function loadCodeFile(file) {
+            if (!file) return;
+            try {
+                currentCodeFilename = file.name;
+                const text = await file.text();
+                document.getElementById('minify-input').value = text;
+
+                const ext = (file.name.split('.').pop() || '').toLowerCase();
+                const select = document.getElementById('minify-type');
+                select.value = ['json', 'css', 'html', 'js'].includes(ext) ? ext : 'auto';
+                updateCodeStats();
+                showToast(`File ${file.name} berhasil dimuat.`, 'info');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal membaca file kode.', 'error');
+            }
+        }
+
+        function insertSampleCode() {
+            const sample = `{\n  "aplikasi": "KompresKita",\n  "versi": "2.1.0",\n  "privasi_lokal": true,\n  "fitur": [\n    "Kompresi Gambar Batch",\n    "Kompresi PDF Multi-Halaman",\n    "Arsip ZIP Level 9",\n    "Minifikasi Kode"\n  ]\n}`;
+            document.getElementById('minify-input').value = sample;
+            document.getElementById('minify-type').value = 'json';
+            currentCodeFilename = 'data-sampel.json';
+            updateCodeStats();
+        }
+
+        function updateCodeStats(origLen = null, minLen = null) {
+            const input = document.getElementById('minify-input').value;
+            const byteLen = new Blob([input]).size;
+            const oSize = origLen !== null ? origLen : byteLen;
+            const mSize = minLen !== null ? minLen : byteLen;
+
+            document.getElementById('code-orig-size').textContent = formatBytes(oSize);
+            document.getElementById('code-min-size').textContent = formatBytes(mSize);
+            const saved = oSize > 0 ? Math.max(0, Math.round(((oSize - mSize) / oSize) * 100)) : 0;
+            document.getElementById('code-saved-badge').textContent = `-${saved}%`;
+        }
+
+        function processMinifyCode() {
+            try {
+                const textarea = document.getElementById('minify-input');
+                const raw = textarea.value;
+                if (!raw.trim()) {
+                    showToast('Masukkan atau muat teks/kode terlebih dahulu.', 'error');
+                    return;
+                }
+
+                const origBytes = new Blob([raw]).size;
+                let type = document.getElementById('minify-type').value;
+
+                if (type === 'auto') {
+                    const trimmed = raw.trim();
+                    if (trimmed.startsWith('{') || trimmed.startsWith('[')) type = 'json';
+                    else if (trimmed.startsWith('<')) type = 'html';
+                    else if (trimmed.includes('{') && trimmed.includes(':') && trimmed.includes(';')) type = 'css';
+                    else type = 'js';
+                }
+
+                const minified = minifyStringContent(raw, type);
+                textarea.value = minified;
+                const newBytes = new Blob([minified]).size;
+                updateCodeStats(origBytes, newBytes);
+                showToast('Kode berhasil diperkecil (minified)!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal meminifikasi kode.', 'error');
+            }
+        }
+
+        function copyMinifiedCode() {
+            const textarea = document.getElementById('minify-input');
+            if (!textarea.value) return;
+            textarea.select();
+            document.execCommand('copy');
+            showToast('Kode tersalin ke clipboard!', 'success');
+        }
+
+        function downloadMinifiedFile() {
+            const content = document.getElementById('minify-input').value;
+            if (!content.trim()) {
+                showToast('Tidak ada konten untuk diunduh.', 'error');
+                return;
+            }
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `min-${currentCodeFilename}`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+
+        // ==========================================
+        // INITIALIZE ALL INPUTS & DROPZONES SAFELY
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            refreshIcons();
+
+            // Safe change listeners with immediate value reset
+            const imgInput = document.getElementById('img-file-input');
+            imgInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                    handleImageFiles(e.target.files);
+                }
+                e.target.value = '';
+            });
+
+            const pdfInput = document.getElementById('pdf-file-input');
+            pdfInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                    handlePdfFile(e.target.files[0]);
+                }
+                e.target.value = '';
+            });
+
+            const zipInput = document.getElementById('zip-file-input');
+            zipInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                    handleZipFiles(e.target.files);
+                }
+                e.target.value = '';
+            });
+
+            const codeInput = document.getElementById('code-file-input');
+            codeInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                    loadCodeFile(e.target.files[0]);
+                }
+                e.target.value = '';
+            });
+
+            // Drag & Drop bindings
+            setupDropzone('img-dropzone', handleImageFiles);
+            setupDropzone('pdf-dropzone', (files) => handlePdfFile(files[0]));
+            setupDropzone('zip-dropzone', handleZipFiles);
+        });
+    </script>
+</body>
+</html>
