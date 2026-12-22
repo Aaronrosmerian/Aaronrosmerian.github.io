@@ -111,7 +111,7 @@
     }
     .stb-table th, .stb-table td {
       border: 1px solid #000;
-      padding: 5px 7px;
+      padding: 6px 7px;
       vertical-align: middle;
     }
     .stb-table th {
@@ -120,7 +120,7 @@
       text-align: center;
     }
 
-    /* TTD 3 Kolom Sejajar */
+    /* TTD Sejajar */
     .ttd-date-row {
       text-align: right;
       margin-top: 26px;
@@ -200,7 +200,7 @@
     </div>
   </header>
 
-  <!-- Kop Cetak Rekap (Hanya muncul saat Print Rekap) -->
+  <!-- Kop Cetak Rekap -->
   <div id="kop-rekap-print" class="print-only max-w-7xl mx-auto px-4 pt-4 pb-2 border-b-2 border-slate-800 mb-4">
     <h1 class="text-xl font-bold uppercase text-center">Laporan Rekapitulasi Keluar Masuk Barang</h1>
     <p id="kop-rekap-nama" class="text-sm text-center font-semibold">Koperasi Desa/Kelurahan Merah Putih (KDKMP)</p>
@@ -222,9 +222,8 @@
       <button onclick="switchTab('riwayat')" id="tab-riwayat" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
         Riwayat & Rekap
       </button>
-      <button onclick="switchTab('stb')" id="tab-stb" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
+      <button onclick="switchTab('stb')" id="tab-stb" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
         Surat Terima Barang (STB)
-        <span class="bg-red-100 text-red-700 text-[10px] px-1.5 py-0.5 rounded font-bold">Baru</span>
       </button>
     </div>
   </nav>
@@ -338,7 +337,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Supplier / Tujuan / Anggota *</label>
-              <input type="text" id="trx-pihak" required placeholder="Contoh: Bulog / Poktan Makmur / Toko Warga" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
+              <input type="text" id="trx-pihak" required placeholder="Contoh: Bulog / Poktan / Toko Warga" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Petugas / PIC *</label>
@@ -478,105 +477,81 @@
 
         <!-- Form Input STB -->
         <div class="xl:col-span-5 space-y-4 stb-form-panel no-print">
-          <!-- 1. Info Pengiriman -->
+          <!-- 1. Info Surat & Pengiriman (Sesuai Format STB.xlsx) -->
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
-              <h2 class="font-bold text-slate-800 text-sm">1. Informasi Surat & Pengiriman</h2>
+              <h2 class="font-bold text-slate-800 text-sm">1. Informasi Surat Terima Barang</h2>
               <button onclick="openProfilModal()" class="text-xs text-red-700 font-semibold hover:underline">Atur Kop</button>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor STB</label>
-              <input type="text" id="stb-nomor" oninput="renderSTBPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Terima</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">No DO</label>
+                <input type="text" id="stb-no-do" oninput="renderSTBPreview()" placeholder="Nomor DO" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">No PO</label>
+                <input type="text" id="stb-no-po" oninput="renderSTBPreview()" placeholder="Nomor PO" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
                 <input type="date" id="stb-tanggal" oninput="renderSTBPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Terima</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Jam</label>
                 <input type="time" id="stb-jam" oninput="renderSTBPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
               </div>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Supplier / Pengirim / Agen / Ekspedisi</label>
-              <input type="text" id="stb-pengirim" oninput="renderSTBPreview()" placeholder="Contoh: Perum Bulog / Agen LPG Resmi" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Pengirim Barang</label>
+              <input type="text" id="stb-pengirim" oninput="renderSTBPreview()" placeholder="Nama pengirim / supplier" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
             </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">No. Surat Jalan / DO (Opsional)</label>
-                <input type="text" id="stb-sj" oninput="renderSTBPreview()" placeholder="SJ-001/XII/2026" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">No. Polisi Kendaraan (Opsional)</label>
-                <input type="text" id="stb-nopol" oninput="renderSTBPreview()" placeholder="S 8123 AB" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
-              </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Pengirim</label>
+              <input type="text" id="stb-alamat-pengirim" oninput="renderSTBPreview()" placeholder="Alamat lengkap pengirim" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Penerima Barang</label>
+              <input type="text" id="stb-penerima" oninput="renderSTBPreview()" placeholder="Nama penerima / gudang tujuan" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
             </div>
           </div>
 
           <!-- 2. Daftar Barang -->
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
-              <h2 class="font-bold text-slate-800 text-sm">2. Daftar Barang Diterima</h2>
+              <h2 class="font-bold text-slate-800 text-sm">2. Daftar Barang</h2>
               <button onclick="tambahBarisSTB()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-2.5 py-1 rounded-lg">+ Baris</button>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              <span class="text-[11px] text-slate-500 w-full">Tambah cepat komoditas umum:</span>
-              <button type="button" onclick="tambahCepatSTB('LPG 3 Kg', 'Tabung', 'Segel utuh')" class="text-[11px] px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 hover:bg-red-100">+ LPG 3 Kg</button>
-              <button type="button" onclick="tambahCepatSTB('Beras SPHP 5 Kg', 'Sak', 'Karung rapi')" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">+ Beras SPHP 5 Kg</button>
-              <button type="button" onclick="tambahCepatSTB('MinyakKita 1 Liter', 'Pouch', 'Kemasan baik')" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">+ MinyakKita 1 L</button>
-              <button type="button" onclick="tambahCepatSTB('Pupuk Urea 50 Kg', 'Sak', 'Kondisi kering')" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200">+ Pupuk Urea 50 Kg</button>
             </div>
             <div id="stb-items-container" class="space-y-3"></div>
           </div>
 
-          <!-- 3. Catatan & Tanda Tangan -->
+          <!-- 3. Tanda Tangan -->
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
-            <h2 class="font-bold text-slate-800 text-sm">3. Catatan & Tanda Tangan</h2>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Verifikasi (Opsional)</label>
-              <textarea id="stb-catatan" rows="2" oninput="renderSTBPreview()" placeholder="Contoh: Semua segel dan kemasan telah diperiksa bersama." class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm"></textarea>
-            </div>
+            <h2 class="font-bold text-slate-800 text-sm">3. Tanda Tangan (Opsional)</h2>
 
-            <label class="flex items-center gap-2 text-xs font-medium text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-200 cursor-pointer">
-              <input type="checkbox" id="stb-show-menyerahkan" onchange="toggleMenyerahkan()" class="rounded text-red-700 focus:ring-red-600" />
-              <span>Tampilkan kolom TTD <strong>Yang Menyerahkan</strong></span>
-            </label>
-
-            <!-- Input TTD Yang Menyerahkan -->
-            <div id="input-wrap-menyerahkan" class="hidden border border-slate-200 rounded-lg p-3 bg-slate-50 space-y-2">
-              <label class="block text-xs font-semibold text-slate-700">Nama — Yang Menyerahkan</label>
-              <input type="text" id="stb-ttd-menyerahkan" oninput="renderSTBPreview()" placeholder="Kosongkan jika ditulis tangan" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
-              <div class="flex items-center justify-between gap-2 pt-1">
-                <label class="text-[11px] font-medium text-slate-600">Upload TTD <span class="text-slate-400">(opsional · PNG/JPG/JPEG/WebP)</span></label>
-                <button type="button" id="btn-hapus-ttd-menyerahkan" onclick="hapusTTD('menyerahkan')" class="hidden text-[11px] text-rose-600 hover:underline">Hapus TTD</button>
-              </div>
-              <input type="file" accept="image/*" onchange="uploadTTD(event, 'menyerahkan')" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100" />
-              <img id="thumb-ttd-menyerahkan" class="hidden h-10 object-contain border border-slate-200 rounded bg-white p-1" alt="Preview TTD" />
-            </div>
-
-            <!-- Input TTD Yang Menerima -->
+            <!-- Dibuat Oleh -->
             <div class="border border-slate-200 rounded-lg p-3 bg-slate-50 space-y-2">
-              <label class="block text-xs font-semibold text-slate-700">Nama — Yang Menerima</label>
-              <input type="text" id="stb-ttd-menerima" oninput="renderSTBPreview()" placeholder="Kosongkan jika ditulis tangan" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
+              <label class="block text-xs font-semibold text-slate-700">Nama — Dibuat Oleh</label>
+              <input type="text" id="stb-ttd-dibuat" oninput="renderSTBPreview()" placeholder="Kosongkan jika ditulis tangan" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
               <div class="flex items-center justify-between gap-2 pt-1">
                 <label class="text-[11px] font-medium text-slate-600">Upload TTD <span class="text-slate-400">(opsional · PNG/JPG/JPEG/WebP)</span></label>
-                <button type="button" id="btn-hapus-ttd-menerima" onclick="hapusTTD('menerima')" class="hidden text-[11px] text-rose-600 hover:underline">Hapus TTD</button>
+                <button type="button" id="btn-hapus-ttd-dibuat" onclick="hapusTTD('dibuat')" class="hidden text-[11px] text-rose-600 hover:underline">Hapus TTD</button>
               </div>
-              <input type="file" accept="image/*" onchange="uploadTTD(event, 'menerima')" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100" />
-              <img id="thumb-ttd-menerima" class="hidden h-10 object-contain border border-slate-200 rounded bg-white p-1" alt="Preview TTD" />
+              <input type="file" accept="image/*" onchange="uploadTTD(event, 'dibuat')" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100" />
+              <img id="thumb-ttd-dibuat" class="hidden h-10 object-contain border border-slate-200 rounded bg-white p-1" alt="Preview TTD" />
             </div>
 
-            <!-- Input TTD Mengetahui -->
+            <!-- Diterima Oleh -->
             <div class="border border-slate-200 rounded-lg p-3 bg-slate-50 space-y-2">
-              <label class="block text-xs font-semibold text-slate-700">Nama — Mengetahui</label>
-              <input type="text" id="stb-ttd-mengetahui" oninput="renderSTBPreview()" placeholder="Kosongkan jika ditulis tangan" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
+              <label class="block text-xs font-semibold text-slate-700">Nama — Diterima Oleh</label>
+              <input type="text" id="stb-ttd-diterima" oninput="renderSTBPreview()" placeholder="Kosongkan jika ditulis tangan" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
               <div class="flex items-center justify-between gap-2 pt-1">
                 <label class="text-[11px] font-medium text-slate-600">Upload TTD <span class="text-slate-400">(opsional · PNG/JPG/JPEG/WebP)</span></label>
-                <button type="button" id="btn-hapus-ttd-mengetahui" onclick="hapusTTD('mengetahui')" class="hidden text-[11px] text-rose-600 hover:underline">Hapus TTD</button>
+                <button type="button" id="btn-hapus-ttd-diterima" onclick="hapusTTD('diterima')" class="hidden text-[11px] text-rose-600 hover:underline">Hapus TTD</button>
               </div>
-              <input type="file" accept="image/*" onchange="uploadTTD(event, 'mengetahui')" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100" />
-              <img id="thumb-ttd-mengetahui" class="hidden h-10 object-contain border border-slate-200 rounded bg-white p-1" alt="Preview TTD" />
+              <input type="file" accept="image/*" onchange="uploadTTD(event, 'diterima')" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100" />
+              <img id="thumb-ttd-diterima" class="hidden h-10 object-contain border border-slate-200 rounded bg-white p-1" alt="Preview TTD" />
             </div>
 
             <label class="flex items-center gap-2 text-xs font-medium text-emerald-800 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 cursor-pointer">
@@ -592,7 +567,7 @@
           </div>
         </div>
 
-        <!-- Pratinjau Kertas A4 STB -->
+        <!-- Pratinjau Kertas A4 STB (Sesuai Format STB.xlsx) -->
         <div class="xl:col-span-7 space-y-6">
           <div class="stb-paper">
             <!-- Kop 3 Kolom -->
@@ -608,85 +583,83 @@
             </div>
 
             <!-- Judul -->
-            <div style="text-align:center; margin-bottom:14px;">
-              <div style="font-size:12.5pt; font-weight:bold; text-decoration:underline; letter-spacing:0.5px;">SURAT TERIMA BARANG (STB)</div>
-              <div style="font-size:10pt; margin-top:2px;">Nomor: <span id="prev-stb-nomor">-</span></div>
+            <div style="text-align:center; margin-bottom:16px;">
+              <div style="font-size:13pt; font-weight:bold; text-decoration:underline; letter-spacing:0.6px;">SURAT TERIMA BARANG</div>
             </div>
 
-            <!-- Meta -->
-            <table style="width:100%; font-size:10pt; margin-bottom:10px; border-collapse:collapse;">
+            <!-- Meta Sesuai Format STB.xlsx -->
+            <table style="width:100%; font-size:10.5pt; margin-bottom:14px; border-collapse:collapse;">
               <tr>
-                <td style="width:18%; padding:2px 0;">Tanggal / Jam</td>
+                <td style="width:19%; padding:3px 0;">No DO</td>
                 <td style="width:2%;">:</td>
-                <td style="width:35%;" id="prev-stb-tgljam">-</td>
-                <td style="width:18%;">No. Surat Jalan</td>
-                <td style="width:2%;">:</td>
-                <td style="width:25%;" id="prev-stb-sj">-</td>
+                <td style="width:34%;" id="prev-stb-no-do"></td>
+                <td style="width:19%;"></td>
+                <td style="width:2%;"></td>
+                <td style="width:24%;"></td>
               </tr>
               <tr>
-                <td style="padding:2px 0;">Pengirim / Agen</td>
+                <td style="padding:3px 0;">No PO</td>
                 <td>:</td>
-                <td id="prev-stb-pengirim">-</td>
-                <td>No. Polisi</td>
+                <td id="prev-stb-no-po"></td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td style="padding:3px 0;">Tanggal</td>
                 <td>:</td>
-                <td id="prev-stb-nopol">-</td>
+                <td id="prev-stb-tanggal"></td>
+                <td>Jam</td>
+                <td>:</td>
+                <td id="prev-stb-jam"></td>
+              </tr>
+              <tr>
+                <td style="padding:3px 0;">Pengirim Barang</td>
+                <td>:</td>
+                <td id="prev-stb-pengirim"></td>
+                <td>Alamat Pengirim</td>
+                <td>:</td>
+                <td id="prev-stb-alamat-pengirim"></td>
+              </tr>
+              <tr>
+                <td style="padding:3px 0;">Penerima Barang</td>
+                <td>:</td>
+                <td colspan="4" id="prev-stb-penerima"></td>
               </tr>
             </table>
 
-            <p style="font-size:10pt; margin:8px 0;">Telah diterima barang dari pihak pengirim tersebut di atas dengan rincian verifikasi fisik sebagai berikut:</p>
-
-            <!-- Tabel Barang -->
+            <!-- Tabel Barang Sesuai Format STB.xlsx -->
             <table class="stb-table">
               <thead>
                 <tr>
-                  <th style="width:32px;">No</th>
+                  <th style="width:34px;">No</th>
                   <th>Nama Barang</th>
-                  <th style="width:60px;">Jml Kirim</th>
-                  <th style="width:60px;">Jml Terima</th>
-                  <th style="width:55px;">Selisih</th>
-                  <th style="width:62px;">Satuan</th>
-                  <th style="width:72px;">Kondisi</th>
-                  <th style="width:110px;">Keterangan</th>
+                  <th style="width:110px;">Spesifikasi</th>
+                  <th style="width:65px;">Jumlah</th>
+                  <th style="width:70px;">Satuan</th>
+                  <th style="width:80px;">Kondisi</th>
+                  <th style="width:120px;">Keterangan</th>
                 </tr>
               </thead>
               <tbody id="prev-stb-tbody"></tbody>
             </table>
 
-            <!-- Catatan -->
-            <div style="margin-top:10px; font-size:10pt;">
-              <div style="font-weight:bold; margin-bottom:3px;">Catatan Verifikasi:</div>
-              <div id="prev-stb-catatan" style="border:1px solid #000; padding:6px 8px; min-height:36px;">-</div>
-            </div>
-
-            <!-- Baris Tanggal Terpisah -->
-            <div class="ttd-date-row">
-              <span id="prev-stb-lokasi-tgl">................, ........................</span>
-            </div>
-
-            <!-- 3 Kolom TTD Sejajar -->
-            <div class="ttd-row">
-              <div class="ttd-col" id="col-ttd-menyerahkan" style="display:none;">
-                <div class="ttd-label">Yang Menyerahkan,</div>
+            <!-- TTD Sejajar Sesuai Format STB.xlsx -->
+            <div class="ttd-row" style="margin-top:34px;">
+              <div class="ttd-col">
+                <div class="ttd-label">Dibuat Oleh,</div>
                 <div class="ttd-img-wrap">
-                  <img id="prev-img-menyerahkan" style="display:none;" alt="TTD Menyerahkan" />
+                  <img id="prev-img-dibuat" style="display:none;" alt="TTD Dibuat Oleh" />
                 </div>
-                <div class="ttd-nama" id="prev-nama-menyerahkan">( ........................ )</div>
+                <div class="ttd-nama" id="prev-nama-dibuat">(___________________)</div>
               </div>
 
               <div class="ttd-col">
-                <div class="ttd-label">Yang Menerima,</div>
+                <div class="ttd-label">Diterima Oleh,</div>
                 <div class="ttd-img-wrap">
-                  <img id="prev-img-menerima" style="display:none;" alt="TTD Menerima" />
+                  <img id="prev-img-diterima" style="display:none;" alt="TTD Diterima Oleh" />
                 </div>
-                <div class="ttd-nama" id="prev-nama-menerima">( ........................ )</div>
-              </div>
-
-              <div class="ttd-col">
-                <div class="ttd-label">Mengetahui,</div>
-                <div class="ttd-img-wrap">
-                  <img id="prev-img-mengetahui" style="display:none;" alt="TTD Mengetahui" />
-                </div>
-                <div class="ttd-nama" id="prev-nama-mengetahui">( ........................ )</div>
+                <div class="ttd-nama" id="prev-nama-diterima">(___________________)</div>
               </div>
             </div>
           </div>
@@ -701,9 +674,9 @@
               <table class="w-full text-xs text-left">
                 <thead class="bg-slate-50 text-slate-600 uppercase">
                   <tr>
-                    <th class="px-4 py-2.5">No. STB</th>
+                    <th class="px-4 py-2.5">No DO / PO</th>
                     <th class="px-4 py-2.5">Tanggal</th>
-                    <th class="px-4 py-2.5">Pengirim / Agen</th>
+                    <th class="px-4 py-2.5">Pengirim Barang</th>
                     <th class="px-4 py-2.5">Item</th>
                     <th class="px-4 py-2.5 text-center">Aksi</th>
                   </tr>
@@ -780,10 +753,10 @@
   </div>
 
   <script>
-    const STORAGE_KEY_BARANG = 'kdkmp_barang_v1';
-    const STORAGE_KEY_TRX = 'kdkmp_trx_v1';
-    const STORAGE_KEY_PROFIL = 'kdkmp_profil_v1';
-    const STORAGE_KEY_STB = 'kdkmp_stb_v1';
+    const STORAGE_KEY_BARANG = 'kdkmp_barang_v2';
+    const STORAGE_KEY_TRX = 'kdkmp_trx_v2';
+    const STORAGE_KEY_PROFIL = 'kdkmp_profil_v2';
+    const STORAGE_KEY_STB = 'kdkmp_stb_v2';
 
     // Default Logo Inline SVG
     const DEFAULT_LOGO_KIRI = `
@@ -814,35 +787,24 @@
       </svg>`;
 
     const defaultProfil = {
-      desa: 'Putatkumpul',
-      kec: 'Turi',
-      kab: 'Lamongan',
-      prov: 'Jawa Timur',
-      alamat: '[Alamat Lengkap Kantor / Gudang]',
+      desa: '',
+      kec: '',
+      kab: '',
+      prov: '',
+      alamat: '',
       kode: 'KDKMP',
       logoKiri: '',
       logoKanan: ''
     };
 
-    const defaultBarang = [
-      { id: '1', kode: 'SMB-001', nama: 'Beras SPHP 5 Kg', kategori: 'Sembako', satuan: 'Sak', stok: 45, min: 15, harga: 62500 },
-      { id: '2', kode: 'SMB-002', nama: 'MinyakKita 1 Liter', kategori: 'Sembako', satuan: 'Pouch', stok: 12, min: 20, harga: 15700 },
-      { id: '3', kode: 'PPK-001', nama: 'Pupuk Urea Bersubsidi 50 Kg', kategori: 'Pupuk & Pertanian', satuan: 'Sak', stok: 30, min: 10, harga: 112500 },
-      { id: '4', kode: 'GAS-001', nama: 'LPG 3 Kg', kategori: 'Gas & Energi', satuan: 'Tabung', stok: 8, min: 10, harga: 18000 }
-    ];
-
-    const defaultTrx = [
-      { id: 't1', tanggal: new Date().toISOString().slice(0, 10), jenis: 'MASUK', barangId: '1', barangNama: 'Beras SPHP 5 Kg', satuan: 'Sak', jumlah: 50, pihak: 'Perum Bulog', pic: 'Budi (Pengurus)', catatan: 'Pengadaan awal bulan' },
-      { id: 't2', tanggal: new Date().toISOString().slice(0, 10), jenis: 'KELUAR', barangId: '1', barangNama: 'Beras SPHP 5 Kg', satuan: 'Sak', jumlah: 5, pihak: 'Anggota RT 02', pic: 'Siti (Kasir)', catatan: 'Penjualan harian' }
-    ];
-
-    let dataBarang = JSON.parse(localStorage.getItem(STORAGE_KEY_BARANG)) || defaultBarang;
-    let dataTrx = JSON.parse(localStorage.getItem(STORAGE_KEY_TRX)) || defaultTrx;
+    // Tanpa data dummy
+    let dataBarang = JSON.parse(localStorage.getItem(STORAGE_KEY_BARANG)) || [];
+    let dataTrx = JSON.parse(localStorage.getItem(STORAGE_KEY_TRX)) || [];
     let profilKdkmp = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFIL)) || defaultProfil;
     let arsipSTB = JSON.parse(localStorage.getItem(STORAGE_KEY_STB)) || [];
 
     let stbItems = [];
-    let stbTtd = { menyerahkan: '', menerima: '', mengetahui: '' };
+    let stbTtd = { dibuat: '', diterima: '' };
 
     function saveData() {
       localStorage.setItem(STORAGE_KEY_BARANG, JSON.stringify(dataBarang));
@@ -862,15 +824,11 @@
     }
 
     function formatTanggalIndo(dateStr) {
-      if (!dateStr) return '-';
+      if (!dateStr) return '';
       const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
       const d = new Date(dateStr + 'T00:00:00');
       if (isNaN(d)) return dateStr;
       return `${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
-    }
-
-    function bulanRomawi(idx) {
-      return ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][idx];
     }
 
     // Navigasi Tab
@@ -1067,31 +1025,19 @@
     }
 
     // ================= STB LOGIC =================
-    function generateNomorSTB() {
-      const now = new Date();
-      const urut = String(arsipSTB.length + 1).padStart(3, '0');
-      const kode = (profilKdkmp.kode || 'KDKMP').toUpperCase();
-      return `${urut}/STB/${kode}/${bulanRomawi(now.getMonth())}/${now.getFullYear()}`;
-    }
-
-    function tambahBarisSTB(nama = '', satuan = 'Pcs', ket = '', barangId = '') {
+    function tambahBarisSTB() {
       stbItems.push({
         uid: Date.now() + Math.random(),
-        barangId,
-        nama,
-        jmlKirim: 0,
-        jmlTerima: 0,
-        satuan,
+        barangId: '',
+        nama: '',
+        spesifikasi: '',
+        jumlah: '',
+        satuan: '',
         kondisi: 'Baik',
-        ket
+        ket: ''
       });
       renderSTBItemsForm();
       renderSTBPreview();
-    }
-
-    function tambahCepatSTB(nama, satuan, ket) {
-      const match = dataBarang.find(b => b.nama.toLowerCase().includes(nama.split(' ')[0].toLowerCase()));
-      tambahBarisSTB(nama, satuan, ket, match ? match.id : '');
     }
 
     function pilihMasterDiSTB(idx, brgId) {
@@ -1109,7 +1055,7 @@
 
     function updateItemSTB(idx, field, val) {
       if (!stbItems[idx]) return;
-      stbItems[idx][field] = (field === 'jmlKirim' || field === 'jmlTerima') ? Number(val || 0) : val;
+      stbItems[idx][field] = val;
       renderSTBPreview();
     }
 
@@ -1122,7 +1068,7 @@
     function renderSTBItemsForm() {
       const container = document.getElementById('stb-items-container');
       if (stbItems.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Belum ada barang. Klik <strong>+ Baris</strong> atau tombol tambah cepat di atas.</p>`;
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Belum ada barang. Klik <strong>+ Baris</strong> untuk menambahkan.</p>`;
         return;
       }
       container.innerHTML = stbItems.map((it, idx) => `
@@ -1135,37 +1081,22 @@
             <option value="">-- Hubungkan Master Barang (Opsional) --</option>
             ${dataBarang.map(b => `<option value="${b.id}" ${it.barangId === b.id ? 'selected' : ''}>${escapeHTML(b.kode)} - ${escapeHTML(b.nama)} (${escapeHTML(b.satuan)})</option>`).join('')}
           </select>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" value="${escapeHTML(it.nama)}" oninput="updateItemSTB(${idx}, 'nama', this.value)" placeholder="Nama barang" class="border border-slate-300 rounded px-2 py-1 text-xs bg-white" />
+            <input type="text" value="${escapeHTML(it.spesifikasi)}" oninput="updateItemSTB(${idx}, 'spesifikasi', this.value)" placeholder="Spesifikasi" class="border border-slate-300 rounded px-2 py-1 text-xs bg-white" />
+          </div>
           <div class="grid grid-cols-3 gap-2">
-            <input type="text" value="${escapeHTML(it.nama)}" oninput="updateItemSTB(${idx}, 'nama', this.value)" placeholder="Nama barang" class="col-span-2 border border-slate-300 rounded px-2 py-1 text-xs bg-white" />
+            <input type="number" min="0" value="${escapeHTML(it.jumlah)}" oninput="updateItemSTB(${idx}, 'jumlah', this.value)" placeholder="Jumlah" class="border border-slate-300 rounded px-2 py-1 text-xs bg-white" />
             <input type="text" value="${escapeHTML(it.satuan)}" oninput="updateItemSTB(${idx}, 'satuan', this.value)" placeholder="Satuan" class="border border-slate-300 rounded px-2 py-1 text-xs bg-white" />
+            <select onchange="updateItemSTB(${idx}, 'kondisi', this.value)" class="border border-slate-300 rounded px-2 py-1 text-xs bg-white">
+              <option value="Baik" ${it.kondisi === 'Baik' ? 'selected' : ''}>Baik</option>
+              <option value="Rusak" ${it.kondisi === 'Rusak' ? 'selected' : ''}>Rusak</option>
+              <option value="Kurang" ${it.kondisi === 'Kurang' ? 'selected' : ''}>Kurang</option>
+            </select>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="block text-[10px] text-slate-500">Jml Kirim (DO)</label>
-              <input type="number" min="0" value="${it.jmlKirim}" oninput="updateItemSTB(${idx}, 'jmlKirim', this.value)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs bg-white" />
-            </div>
-            <div>
-              <label class="block text-[10px] text-slate-500">Jml Terima</label>
-              <input type="number" min="0" value="${it.jmlTerima}" oninput="updateItemSTB(${idx}, 'jmlTerima', this.value)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs bg-white" />
-            </div>
-            <div>
-              <label class="block text-[10px] text-slate-500">Kondisi</label>
-              <select onchange="updateItemSTB(${idx}, 'kondisi', this.value)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs bg-white">
-                <option value="Baik" ${it.kondisi === 'Baik' ? 'selected' : ''}>Baik</option>
-                <option value="Rusak Sebagian" ${it.kondisi === 'Rusak Sebagian' ? 'selected' : ''}>Rusak Sebagian</option>
-                <option value="Kurang" ${it.kondisi === 'Kurang' ? 'selected' : ''}>Kurang</option>
-              </select>
-            </div>
-          </div>
-          <input type="text" value="${escapeHTML(it.ket)}" oninput="updateItemSTB(${idx}, 'ket', this.value)" placeholder="Keterangan (mis: Segel utuh / 1 sak robek)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs bg-white" />
+          <input type="text" value="${escapeHTML(it.ket)}" oninput="updateItemSTB(${idx}, 'ket', this.value)" placeholder="Keterangan" class="w-full border border-slate-300 rounded px-2 py-1 text-xs bg-white" />
         </div>
       `).join('');
-    }
-
-    function toggleMenyerahkan() {
-      const show = document.getElementById('stb-show-menyerahkan').checked;
-      document.getElementById('input-wrap-menyerahkan').classList.toggle('hidden', !show);
-      document.getElementById('col-ttd-menyerahkan').style.display = show ? 'flex' : 'none';
     }
 
     function uploadTTD(event, role) {
@@ -1201,40 +1132,44 @@
     function renderSTBPreview() {
       const tgl = document.getElementById('stb-tanggal').value;
       const jam = document.getElementById('stb-jam').value;
-      const tglIndo = formatTanggalIndo(tgl);
 
-      document.getElementById('prev-stb-nomor').textContent = document.getElementById('stb-nomor').value || '-';
-      document.getElementById('prev-stb-tgljam').textContent = `${tglIndo}${jam ? ', ' + jam + ' WIB' : ''}`;
-      document.getElementById('prev-stb-sj').textContent = document.getElementById('stb-sj').value || '-';
-      document.getElementById('prev-stb-pengirim').textContent = document.getElementById('stb-pengirim').value || '-';
-      document.getElementById('prev-stb-nopol').textContent = document.getElementById('stb-nopol').value || '-';
-      document.getElementById('prev-stb-catatan').textContent = document.getElementById('stb-catatan').value || '-';
-      document.getElementById('prev-stb-lokasi-tgl').textContent = `${profilKdkmp.desa || '................'}, ${tglIndo}`;
+      document.getElementById('prev-stb-no-do').textContent = document.getElementById('stb-no-do').value || '';
+      document.getElementById('prev-stb-no-po').textContent = document.getElementById('stb-no-po').value || '';
+      document.getElementById('prev-stb-tanggal').textContent = formatTanggalIndo(tgl);
+      document.getElementById('prev-stb-jam').textContent = jam ? `${jam} WIB` : '';
+      document.getElementById('prev-stb-pengirim').textContent = document.getElementById('stb-pengirim').value || '';
+      document.getElementById('prev-stb-alamat-pengirim').textContent = document.getElementById('stb-alamat-pengirim').value || '';
+      document.getElementById('prev-stb-penerima').textContent = document.getElementById('stb-penerima').value || '';
 
       const tbody = document.getElementById('prev-stb-tbody');
       if (stbItems.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:10px; color:#6b7280;">Belum ada daftar barang</td></tr>`;
+        let emptyRows = '';
+        for (let i = 0; i < 10; i++) {
+          emptyRows += `<tr><td style="height:24px;"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+        }
+        tbody.innerHTML = emptyRows;
       } else {
-        tbody.innerHTML = stbItems.map((it, i) => {
-          const selisih = Number(it.jmlTerima) - Number(it.jmlKirim);
-          const selText = selisih === 0 ? '0' : (selisih > 0 ? `+${selisih}` : `${selisih}`);
-          return `
-            <tr>
-              <td style="text-align:center;">${i + 1}</td>
-              <td>${escapeHTML(it.nama || '-')}</td>
-              <td style="text-align:center;">${it.jmlKirim}</td>
-              <td style="text-align:center; font-weight:bold;">${it.jmlTerima}</td>
-              <td style="text-align:center; ${selisih < 0 ? 'color:#b91c1c; font-weight:bold;' : ''}">${selText}</td>
-              <td style="text-align:center;">${escapeHTML(it.satuan || '-')}</td>
-              <td style="text-align:center;">${escapeHTML(it.kondisi || 'Baik')}</td>
-              <td>${escapeHTML(it.ket || '-')}</td>
-            </tr>`;
-        }).join('');
+        let rowsHtml = stbItems.map((it, i) => `
+          <tr>
+            <td style="text-align:center;">${i + 1}</td>
+            <td>${escapeHTML(it.nama)}</td>
+            <td>${escapeHTML(it.spesifikasi)}</td>
+            <td style="text-align:center;">${escapeHTML(it.jumlah)}</td>
+            <td style="text-align:center;">${escapeHTML(it.satuan)}</td>
+            <td style="text-align:center;">${escapeHTML(it.kondisi)}</td>
+            <td>${escapeHTML(it.ket)}</td>
+          </tr>`).join('');
+        // Tambah baris kosong supaya tampilan tetap rapi seperti format Excel (minimal 10 baris)
+        const minRows = 10;
+        for (let i = stbItems.length; i < minRows; i++) {
+          rowsHtml += `<tr><td style="height:24px;"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+        }
+        tbody.innerHTML = rowsHtml;
       }
 
-      ['menyerahkan', 'menerima', 'mengetahui'].forEach(role => {
+      ['dibuat', 'diterima'].forEach(role => {
         const nama = document.getElementById('stb-ttd-' + role).value.trim();
-        document.getElementById('prev-nama-' + role).textContent = nama ? `( ${nama} )` : '( ........................ )';
+        document.getElementById('prev-nama-' + role).textContent = nama ? `( ${nama} )` : '(___________________)';
         const imgEl = document.getElementById('prev-img-' + role);
         if (stbTtd[role]) {
           imgEl.src = stbTtd[role];
@@ -1249,17 +1184,15 @@
     function simpanArsipSTB() {
       const data = {
         id: 'stb-' + Date.now(),
-        nomor: document.getElementById('stb-nomor').value,
+        noDo: document.getElementById('stb-no-do').value,
+        noPo: document.getElementById('stb-no-po').value,
         tanggal: document.getElementById('stb-tanggal').value,
         jam: document.getElementById('stb-jam').value,
         pengirim: document.getElementById('stb-pengirim').value,
-        sj: document.getElementById('stb-sj').value,
-        nopol: document.getElementById('stb-nopol').value,
-        catatan: document.getElementById('stb-catatan').value,
-        showMenyerahkan: document.getElementById('stb-show-menyerahkan').checked,
-        namaMenyerahkan: document.getElementById('stb-ttd-menyerahkan').value,
-        namaMenerima: document.getElementById('stb-ttd-menerima').value,
-        namaMengetahui: document.getElementById('stb-ttd-mengetahui').value,
+        alamatPengirim: document.getElementById('stb-alamat-pengirim').value,
+        penerima: document.getElementById('stb-penerima').value,
+        namaDibuat: document.getElementById('stb-ttd-dibuat').value,
+        namaDiterima: document.getElementById('stb-ttd-diterima').value,
         ttd: { ...stbTtd },
         items: JSON.parse(JSON.stringify(stbItems))
       };
@@ -1269,21 +1202,22 @@
       // Sinkronisasi otomatis ke stok Master Barang jika dicentang
       if (document.getElementById('stb-sync-stok').checked) {
         data.items.forEach(it => {
-          if (it.barangId && Number(it.jmlTerima) > 0) {
+          const jml = Number(it.jumlah || 0);
+          if (it.barangId && jml > 0) {
             const brg = dataBarang.find(b => b.id === it.barangId);
             if (brg) {
-              brg.stok += Number(it.jmlTerima);
+              brg.stok += jml;
               dataTrx.unshift({
                 id: 'trx-stb-' + Date.now() + Math.floor(Math.random() * 1000),
-                tanggal: data.tanggal,
+                tanggal: data.tanggal || new Date().toISOString().slice(0, 10),
                 jenis: 'MASUK',
                 barangId: brg.id,
                 barangNama: brg.nama,
                 satuan: brg.satuan,
-                jumlah: Number(it.jmlTerima),
+                jumlah: jml,
                 pihak: data.pengirim || 'Pengiriman STB',
-                pic: data.namaMenerima || 'Penerima STB',
-                catatan: `STB No: ${data.nomor}`
+                pic: data.namaDiterima || data.penerima || 'Penerima STB',
+                catatan: `DO: ${data.noDo || '-'} / PO: ${data.noPo || '-'}`
               });
             }
           }
@@ -1313,21 +1247,18 @@
     function muatArsipSTB(id) {
       const d = arsipSTB.find(x => x.id === id);
       if (!d) return;
-      document.getElementById('stb-nomor').value = d.nomor || '';
+      document.getElementById('stb-no-do').value = d.noDo || '';
+      document.getElementById('stb-no-po').value = d.noPo || '';
       document.getElementById('stb-tanggal').value = d.tanggal || '';
       document.getElementById('stb-jam').value = d.jam || '';
       document.getElementById('stb-pengirim').value = d.pengirim || '';
-      document.getElementById('stb-sj').value = d.sj || '';
-      document.getElementById('stb-nopol').value = d.nopol || '';
-      document.getElementById('stb-catatan').value = d.catatan || '';
-      document.getElementById('stb-show-menyerahkan').checked = !!d.showMenyerahkan;
-      document.getElementById('stb-ttd-menyerahkan').value = d.namaMenyerahkan || '';
-      document.getElementById('stb-ttd-menerima').value = d.namaMenerima || '';
-      document.getElementById('stb-ttd-mengetahui').value = d.namaMengetahui || '';
-      stbTtd = d.ttd ? { ...d.ttd } : { menyerahkan: '', menerima: '', mengetahui: '' };
+      document.getElementById('stb-alamat-pengirim').value = d.alamatPengirim || '';
+      document.getElementById('stb-penerima').value = d.penerima || '';
+      document.getElementById('stb-ttd-dibuat').value = d.namaDibuat || '';
+      document.getElementById('stb-ttd-diterima').value = d.namaDiterima || '';
+      stbTtd = d.ttd ? { ...d.ttd } : { dibuat: '', diterima: '' };
       stbItems = JSON.parse(JSON.stringify(d.items || []));
-      toggleMenyerahkan();
-      ['menyerahkan', 'menerima', 'mengetahui'].forEach(syncThumbTTD);
+      ['dibuat', 'diterima'].forEach(syncThumbTTD);
       renderSTBItemsForm();
       renderSTBPreview();
     }
@@ -1348,8 +1279,8 @@
       }
       tbody.innerHTML = arsipSTB.map(d => `
         <tr class="hover:bg-slate-50">
-          <td class="px-4 py-2.5 font-mono">${escapeHTML(d.nomor)}</td>
-          <td class="px-4 py-2.5 whitespace-nowrap">${escapeHTML(d.tanggal)}</td>
+          <td class="px-4 py-2.5 font-mono">${escapeHTML(d.noDo || '-')} / ${escapeHTML(d.noPo || '-')}</td>
+          <td class="px-4 py-2.5 whitespace-nowrap">${escapeHTML(d.tanggal || '-')}</td>
           <td class="px-4 py-2.5">${escapeHTML(d.pengirim || '-')}</td>
           <td class="px-4 py-2.5">${(d.items || []).length} item</td>
           <td class="px-4 py-2.5 text-center whitespace-nowrap">
@@ -1360,18 +1291,17 @@
     }
 
     function resetFormSTB() {
-      document.getElementById('stb-nomor').value = generateNomorSTB();
+      document.getElementById('stb-no-do').value = '';
+      document.getElementById('stb-no-po').value = '';
       document.getElementById('stb-pengirim').value = '';
-      document.getElementById('stb-sj').value = '';
-      document.getElementById('stb-nopol').value = '';
-      document.getElementById('stb-catatan').value = '';
-      document.getElementById('stb-ttd-menyerahkan').value = '';
-      document.getElementById('stb-ttd-menerima').value = '';
-      document.getElementById('stb-ttd-mengetahui').value = '';
-      stbTtd = { menyerahkan: '', menerima: '', mengetahui: '' };
-      ['menyerahkan', 'menerima', 'mengetahui'].forEach(syncThumbTTD);
+      document.getElementById('stb-alamat-pengirim').value = '';
+      document.getElementById('stb-penerima').value = '';
+      document.getElementById('stb-ttd-dibuat').value = '';
+      document.getElementById('stb-ttd-diterima').value = '';
+      stbTtd = { dibuat: '', diterima: '' };
+      ['dibuat', 'diterima'].forEach(syncThumbTTD);
       stbItems = [];
-      tambahBarisSTB('LPG 3 Kg', 'Tabung', 'Segel utuh', dataBarang.find(b => b.nama.includes('LPG'))?.id || '');
+      renderSTBItemsForm();
       renderSTBPreview();
     }
 
@@ -1402,7 +1332,7 @@
       const lowStock = dataBarang.filter(b => b.stok <= b.min);
       document.getElementById('badge-low-stock').textContent = `${lowStock.length} Barang`;
       document.getElementById('table-low-stock').innerHTML = lowStock.length === 0
-        ? `<tr><td colspan="6" class="px-5 py-6 text-center text-slate-400">Semua stok barang dalam kondisi aman.</td></tr>`
+        ? `<tr><td colspan="6" class="px-5 py-6 text-center text-slate-400">Tidak ada barang dengan stok menipis.</td></tr>`
         : lowStock.map(b => `
           <tr class="hover:bg-slate-50">
             <td class="px-5 py-3 font-mono text-xs">${escapeHTML(b.kode)}</td>
@@ -1447,7 +1377,7 @@
         b.kode.toLowerCase().includes(q) || b.nama.toLowerCase().includes(q) || b.kategori.toLowerCase().includes(q)
       );
       document.getElementById('table-barang').innerHTML = filtered.length === 0
-        ? `<tr><td colspan="8" class="px-5 py-6 text-center text-slate-400">Data barang tidak ditemukan.</td></tr>`
+        ? `<tr><td colspan="8" class="px-5 py-6 text-center text-slate-400">Belum ada data barang.</td></tr>`
         : filtered.map(b => `
           <tr class="hover:bg-slate-50">
             <td class="px-5 py-3 font-mono text-xs">${escapeHTML(b.kode)}</td>
@@ -1486,7 +1416,7 @@
       document.getElementById('rekap-keluar').textContent = sumKeluar.toLocaleString('id-ID');
 
       document.getElementById('table-riwayat').innerHTML = list.length === 0
-        ? `<tr><td colspan="8" class="px-5 py-6 text-center text-slate-400">Tidak ada transaksi sesuai filter.</td></tr>`
+        ? `<tr><td colspan="8" class="px-5 py-6 text-center text-slate-400">Belum ada transaksi tercatat.</td></tr>`
         : list.map(t => `
           <tr class="hover:bg-slate-50">
             <td class="px-5 py-3 whitespace-nowrap">${escapeHTML(t.tanggal)}</td>
@@ -1578,7 +1508,6 @@
     document.getElementById('trx-tanggal').value = now.toISOString().slice(0, 10);
     document.getElementById('stb-tanggal').value = now.toISOString().slice(0, 10);
     document.getElementById('stb-jam').value = now.toTimeString().slice(0, 5);
-    document.getElementById('stb-nomor').value = generateNomorSTB();
     resetFormSTB();
     renderAll();
   </script>
