@@ -7,9 +7,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @page {
-  size: A4 landscape;
-  margin: 8mm;
-}
+      size: A4 landscape;
+      margin: 8mm;
+    }
 
     @media print {
       .no-print { display: none !important; }
@@ -58,19 +58,19 @@
     }
     .print-only { display: none; }
 
-    /* Kertas A4 Preview STB */
+    /* Kertas A4 Landscape Preview STB */
     .stb-paper {
-  width: 100%;
-  max-width: 297mm;
-  min-height: 210mm;
+      width: 100%;
+      max-width: 297mm;
+      min-height: 210mm;
       background: #fff;
-      padding: 16mm 18mm;
+      padding: 12mm 16mm;
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
       border: 1px solid #e2e8f0;
       font-family: 'Times New Roman', Times, serif;
       color: #000;
       font-size: 11pt;
-      line-height: 1.45;
+      line-height: 1.4;
       margin: 0 auto;
     }
     .stb-paper * { font-family: 'Times New Roman', Times, serif; }
@@ -82,21 +82,21 @@
       align-items: center;
       gap: 10px;
       border-bottom: 3px double #000;
-      padding-bottom: 10px;
-      margin-bottom: 18px;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
     }
     .stb-kop-logo {
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 76px;
+      height: 70px;
     }
     .stb-kop-logo img, .stb-kop-logo svg {
-      max-height: 74px;
+      max-height: 68px;
       max-width: 95px;
       object-fit: contain;
     }
-    .stb-kop-text { text-align: center; line-height: 1.28; }
+    .stb-kop-text { text-align: center; line-height: 1.25; }
     .stb-kop-text .l1 { font-size: 13pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.3px; }
     .stb-kop-text .l2 { font-size: 11.5pt; font-weight: bold; text-transform: uppercase; }
     .stb-kop-text .l3 { font-size: 10.5pt; font-weight: bold; text-transform: uppercase; }
@@ -106,12 +106,12 @@
     .stb-table {
       width: 100%;
       border-collapse: collapse;
-      margin: 12px 0;
+      margin: 10px 0;
       font-size: 10pt;
     }
     .stb-table th, .stb-table td {
       border: 1px solid #000;
-      padding: 6px 7px;
+      padding: 5px 7px;
       vertical-align: middle;
     }
     .stb-table th {
@@ -121,17 +121,12 @@
     }
 
     /* TTD Sejajar */
-    .ttd-date-row {
-      text-align: right;
-      margin-top: 26px;
-      margin-bottom: 10px;
-      font-size: 10.5pt;
-    }
     .ttd-row {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       gap: 16px;
+      margin-top: 24px;
     }
     .ttd-col {
       flex: 1;
@@ -145,7 +140,7 @@
       font-size: 10.5pt;
     }
     .ttd-img-wrap {
-      height: 75px;
+      height: 70px;
       width: 100%;
       display: flex;
       align-items: center;
@@ -153,7 +148,7 @@
       margin-bottom: 4px;
     }
     .ttd-img-wrap img {
-      max-height: 70px;
+      max-height: 66px;
       max-width: 150px;
       object-fit: contain;
       mix-blend-mode: multiply;
@@ -383,7 +378,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Satuan *</label>
-            <input type="text" id="brg-satuan" required placeholder="Sak / Kg / Liter / Pcs" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input type="text" id="brg-satuan" required placeholder="Sak / Kg / Tabung / Pcs" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Stok Awal *</label>
@@ -476,8 +471,8 @@
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
 
         <!-- Form Input STB -->
-        <div class="xl:col-span-5 space-y-4 stb-form-panel no-print">
-          <!-- 1. Info Surat & Pengiriman (Sesuai Format STB.xlsx) -->
+        <div class="xl:col-span-4 space-y-4 stb-form-panel no-print">
+          <!-- 1. Info Surat & Pengiriman -->
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
               <h2 class="font-bold text-slate-800 text-sm">1. Informasi Surat Terima Barang</h2>
@@ -567,8 +562,8 @@
           </div>
         </div>
 
-        <!-- Pratinjau Kertas A4 STB (Sesuai Format STB.xlsx) -->
-        <div class="xl:col-span-7 space-y-6">
+        <!-- Pratinjau Kertas A4 Landscape STB -->
+        <div class="xl:col-span-8 space-y-6">
           <div class="stb-paper">
             <!-- Kop 3 Kolom -->
             <div class="stb-kop">
@@ -583,22 +578,22 @@
             </div>
 
             <!-- Judul -->
-            <div style="text-align:center; margin-bottom:16px;">
+            <div style="text-align:center; margin-bottom:12px;">
               <div style="font-size:13pt; font-weight:bold; text-decoration:underline; letter-spacing:0.6px;">SURAT TERIMA BARANG</div>
             </div>
 
-            <!-- Meta Sesuai Format STB.xlsx -->
-            <table style="width:100%; font-size:10.5pt; margin-bottom:14px; border-collapse:collapse;">
+            <!-- Meta -->
+            <table style="width:100%; font-size:10.5pt; margin-bottom:10px; border-collapse:collapse;">
               <tr>
-                <td style="width:19%; padding:3px 0;">No DO</td>
+                <td style="width:17%; padding:2px 0;">No DO</td>
                 <td style="width:2%;">:</td>
-                <td style="width:34%;" id="prev-stb-no-do"></td>
-                <td style="width:19%;"></td>
+                <td style="width:31%;" id="prev-stb-no-do"></td>
+                <td style="width:17%;"></td>
                 <td style="width:2%;"></td>
-                <td style="width:24%;"></td>
+                <td style="width:31%;"></td>
               </tr>
               <tr>
-                <td style="padding:3px 0;">No PO</td>
+                <td style="padding:2px 0;">No PO</td>
                 <td>:</td>
                 <td id="prev-stb-no-po"></td>
                 <td></td>
@@ -606,7 +601,7 @@
                 <td></td>
               </tr>
               <tr>
-                <td style="padding:3px 0;">Tanggal</td>
+                <td style="padding:2px 0;">Tanggal</td>
                 <td>:</td>
                 <td id="prev-stb-tanggal"></td>
                 <td>Jam</td>
@@ -614,7 +609,7 @@
                 <td id="prev-stb-jam"></td>
               </tr>
               <tr>
-                <td style="padding:3px 0;">Pengirim Barang</td>
+                <td style="padding:2px 0;">Pengirim Barang</td>
                 <td>:</td>
                 <td id="prev-stb-pengirim"></td>
                 <td>Alamat Pengirim</td>
@@ -622,30 +617,30 @@
                 <td id="prev-stb-alamat-pengirim"></td>
               </tr>
               <tr>
-                <td style="padding:3px 0;">Penerima Barang</td>
+                <td style="padding:2px 0;">Penerima Barang</td>
                 <td>:</td>
                 <td colspan="4" id="prev-stb-penerima"></td>
               </tr>
             </table>
 
-            <!-- Tabel Barang Sesuai Format STB.xlsx -->
+            <!-- Tabel Barang -->
             <table class="stb-table">
               <thead>
                 <tr>
                   <th style="width:34px;">No</th>
                   <th>Nama Barang</th>
-                  <th style="width:110px;">Spesifikasi</th>
-                  <th style="width:65px;">Jumlah</th>
-                  <th style="width:70px;">Satuan</th>
-                  <th style="width:80px;">Kondisi</th>
-                  <th style="width:120px;">Keterangan</th>
+                  <th style="width:130px;">Spesifikasi</th>
+                  <th style="width:70px;">Jumlah</th>
+                  <th style="width:75px;">Satuan</th>
+                  <th style="width:85px;">Kondisi</th>
+                  <th style="width:150px;">Keterangan</th>
                 </tr>
               </thead>
               <tbody id="prev-stb-tbody"></tbody>
             </table>
 
-            <!-- TTD Sejajar Sesuai Format STB.xlsx -->
-            <div class="ttd-row" style="margin-top:34px;">
+            <!-- TTD Sejajar -->
+            <div class="ttd-row">
               <div class="ttd-col">
                 <div class="ttd-label">Dibuat Oleh,</div>
                 <div class="ttd-img-wrap">
@@ -758,7 +753,6 @@
     const STORAGE_KEY_PROFIL = 'kdkmp_profil_v2';
     const STORAGE_KEY_STB = 'kdkmp_stb_v2';
 
-    // Default Logo Inline SVG
     const DEFAULT_LOGO_KIRI = `
       <svg viewBox="0 0 180 120" xmlns="http://www.w3.org/2000/svg">
         <path d="M18 58 L62 24 L62 52 L54 52 L54 39 L28 60 L28 96 L112 96 L112 104 L20 104 L20 60 Z" fill="#b91c1c"/>
@@ -787,17 +781,9 @@
       </svg>`;
 
     const defaultProfil = {
-      desa: '',
-      kec: '',
-      kab: '',
-      prov: '',
-      alamat: '',
-      kode: 'KDKMP',
-      logoKiri: '',
-      logoKanan: ''
+      desa: '', kec: '', kab: '', prov: '', alamat: '', kode: 'KDKMP', logoKiri: '', logoKanan: ''
     };
 
-    // Tanpa data dummy
     let dataBarang = JSON.parse(localStorage.getItem(STORAGE_KEY_BARANG)) || [];
     let dataTrx = JSON.parse(localStorage.getItem(STORAGE_KEY_TRX)) || [];
     let profilKdkmp = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFIL)) || defaultProfil;
@@ -946,7 +932,16 @@
       };
       if (id) {
         const idx = dataBarang.findIndex(b => b.id === id);
-        if (idx !== -1) dataBarang[idx] = item;
+        if (idx !== -1) {
+          dataBarang[idx] = item;
+          // Sinkronkan nama & satuan ke seluruh riwayat transaksi
+          dataTrx.forEach(t => {
+            if (t.barangId === id) {
+              t.barangNama = item.nama;
+              t.satuan = item.satuan;
+            }
+          });
+        }
       } else {
         dataBarang.push(item);
       }
@@ -1141,31 +1136,21 @@
       document.getElementById('prev-stb-alamat-pengirim').textContent = document.getElementById('stb-alamat-pengirim').value || '';
       document.getElementById('prev-stb-penerima').textContent = document.getElementById('stb-penerima').value || '';
 
-      const tbody = document.getElementById('prev-stb-tbody');
-      if (stbItems.length === 0) {
-        let emptyRows = '';
-        for (let i = 0; i < 10; i++) {
-          emptyRows += `<tr><td style="height:20px;"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
-        }
-        tbody.innerHTML = emptyRows;
-      } else {
-        let rowsHtml = stbItems.map((it, i) => `
-          <tr>
-            <td style="text-align:center;">${i + 1}</td>
-            <td>${escapeHTML(it.nama)}</td>
-            <td>${escapeHTML(it.spesifikasi)}</td>
-            <td style="text-align:center;">${escapeHTML(it.jumlah)}</td>
-            <td style="text-align:center;">${escapeHTML(it.satuan)}</td>
-            <td style="text-align:center;">${escapeHTML(it.kondisi)}</td>
-            <td>${escapeHTML(it.ket)}</td>
-          </tr>`).join('');
-        // Tambah baris kosong supaya tampilan tetap rapi seperti format Excel (minimal 10 baris)
-        const minRows = 7;
-        for (let i = stbItems.length; i < minRows; i++) {
-          rowsHtml += `<tr><td style="height:20px;"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
-        }
-        tbody.innerHTML = rowsHtml;
+      const minRows = 7;
+      let rowsHtml = stbItems.map((it, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td>${escapeHTML(it.nama)}</td>
+          <td>${escapeHTML(it.spesifikasi)}</td>
+          <td style="text-align:center;">${escapeHTML(it.jumlah)}</td>
+          <td style="text-align:center;">${escapeHTML(it.satuan)}</td>
+          <td style="text-align:center;">${escapeHTML(it.kondisi)}</td>
+          <td>${escapeHTML(it.ket)}</td>
+        </tr>`).join('');
+      for (let i = stbItems.length; i < minRows; i++) {
+        rowsHtml += `<tr><td style="height:22px;"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
       }
+      document.getElementById('prev-stb-tbody').innerHTML = rowsHtml;
 
       ['dibuat', 'diterima'].forEach(role => {
         const nama = document.getElementById('stb-ttd-' + role).value.trim();
@@ -1199,7 +1184,6 @@
 
       arsipSTB.unshift(data);
 
-      // Sinkronisasi otomatis ke stok Master Barang jika dicentang
       if (document.getElementById('stb-sync-stok').checked) {
         data.items.forEach(it => {
           const jml = Number(it.jumlah || 0);
