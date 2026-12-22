@@ -7,9 +7,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @page {
-      size: A4 portrait;
-      margin: 8mm;
-    }
+  size: A4 landscape;
+  margin: 8mm;
+}
 
     @media print {
       .no-print { display: none !important; }
@@ -60,9 +60,9 @@
 
     /* Kertas A4 Preview STB */
     .stb-paper {
-      width: 100%;
-      max-width: 210mm;
-      min-height: 297mm;
+  width: 100%;
+  max-width: 297mm;
+  min-height: 210mm;
       background: #fff;
       padding: 16mm 18mm;
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
@@ -1145,7 +1145,7 @@
       if (stbItems.length === 0) {
         let emptyRows = '';
         for (let i = 0; i < 10; i++) {
-          emptyRows += `<tr><td style="height:24px;"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+          emptyRows += `<tr><td style="height:20px;"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
         }
         tbody.innerHTML = emptyRows;
       } else {
@@ -1160,9 +1160,9 @@
             <td>${escapeHTML(it.ket)}</td>
           </tr>`).join('');
         // Tambah baris kosong supaya tampilan tetap rapi seperti format Excel (minimal 10 baris)
-        const minRows = 10;
+        const minRows = 7;
         for (let i = stbItems.length; i < minRows; i++) {
-          rowsHtml += `<tr><td style="height:24px;"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+          rowsHtml += `<tr><td style="height:20px;"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
         }
         tbody.innerHTML = rowsHtml;
       }
