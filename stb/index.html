@@ -899,8 +899,103 @@
       const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
       const d = new Date(dateStr + 'T00:00:00');
       if (isNaN(d)) return dateStr;
-      return `${d.getDate()}${bulan[d.getMonth()]} ${d.getFullYear()}`; }  function toRoman(num) { return ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][num] \vert{}\vert{} ''; }  // Navigasi Tab function switchTab(tab) { ['dashboard', 'transaksi', 'barang', 'riwayat', 'stb'].forEach(t => { document.getElementById('view-' + t).classList.toggle('hidden', t !== tab); const btn = document.getElementById('tab-' + t); if (t === tab) { btn.classList.add('border-red-700', 'text-red-700'); btn.classList.remove('border-transparent', 'text-slate-500'); } else { btn.classList.remove('border-red-700', 'text-red-700'); btn.classList.add('border-transparent', 'text-slate-500'); } }); renderAll(); }  // Profil & Kop KDKMP function openProfilModal() { document.getElementById('prof-desa').value = profilKdkmp.desa \vert{}\vert{} ''; document.getElementById('prof-kec').value = profilKdkmp.kec \vert{}\vert{} ''; document.getElementById('prof-kab').value = profilKdkmp.kab \vert{}\vert{} ''; document.getElementById('prof-prov').value = profilKdkmp.prov \vert{}\vert{} ''; document.getElementById('prof-alamat').value = profilKdkmp.alamat \vert{}\vert{} ''; document.getElementById('prof-kode').value = profilKdkmp.kode \vert{}\vert{} 'KDKMP'; document.getElementById('modal-profil').classList.remove('hidden'); }  function closeProfilModal() { document.getElementById('modal-profil').classList.add('hidden'); }  function simpanProfil() { profilKdkmp.desa = document.getElementById('prof-desa').value.trim(); profilKdkmp.kec = document.getElementById('prof-kec').value.trim(); profilKdkmp.kab = document.getElementById('prof-kab').value.trim(); profilKdkmp.prov = document.getElementById('prof-prov').value.trim(); profilKdkmp.alamat = document.getElementById('prof-alamat').value.trim(); profilKdkmp.kode = document.getElementById('prof-kode').value.trim() \vert{}\vert{} 'KDKMP'; saveData(); closeProfilModal(); renderProfil(); renderSTBPreview(); }  function compressImage(file, maxW, callback) { const reader = new FileReader(); reader.onload = e => { const img = new Image(); img.onload = () => { const canvas = document.createElement('canvas'); let w = img.width, h = img.height; if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; } canvas.width = w; canvas.height = h; const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h); callback(canvas.toDataURL('image/png', 0.85)); }; img.src = e.target.result; }; reader.readAsDataURL(file); }  function uploadLogo(event, side) { const file = event.target.files[0]; if (!file) return; compressImage(file, 320, dataUrl => { if (side === 'kiri') profilKdkmp.logoKiri = dataUrl; else profilKdkmp.logoKanan = dataUrl; saveData(); renderProfil(); }); }  function resetLogo(side) { if (side === 'kiri') profilKdkmp.logoKiri = ''; else profilKdkmp.logoKanan = ''; saveData(); renderProfil(); }  function renderProfil() { const labelDesa = profilKdkmp.desa ? `KDKMP ${profilKdkmp.desa}` : 'Koperasi Desa/Kelurahan Merah Putih';
-      document.getElementById('header-subtitle').textContent = `${labelDesa}${profilKdkmp.kec ? ' • Kec. ' + profilKdkmp.kec : ''}${profilKdkmp.kab ? ', ' + profilKdkmp.kab : ''}`; document.getElementById('kop-rekap-nama').textContent = labelDesa;  document.getElementById('prev-kop-desa').textContent = `DESA/KELURAHAN ${(profilKdkmp.desa || '....................').toUpperCase()} KECAMATAN ${(profilKdkmp.kec \vert{}\vert{} '....................').toUpperCase()}`; document.getElementById('prev-kop-kab').textContent = `KABUPATEN/KOTA ${(profilKdkmp.kab || '....................').toUpperCase()}, ${(profilKdkmp.prov \vert{}\vert{} '....................').toUpperCase()}`; document.getElementById('prev-kop-alamat').textContent = `Alamat: ${profilKdkmp.alamat || '................................'}`;
+      return `${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    function toRoman(num) {
+      return ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][num] || '';
+    }
+
+    // Navigasi Tab
+    function switchTab(tab) {
+      ['dashboard', 'transaksi', 'barang', 'riwayat', 'stb'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          btn.classList.add('border-red-700', 'text-red-700');
+          btn.classList.remove('border-transparent', 'text-slate-500');
+        } else {
+          btn.classList.remove('border-red-700', 'text-red-700');
+          btn.classList.add('border-transparent', 'text-slate-500');
+        }
+      });
+      renderAll();
+    }
+
+    // Profil & Kop KDKMP
+    function openProfilModal() {
+      document.getElementById('prof-desa').value = profilKdkmp.desa || '';
+      document.getElementById('prof-kec').value = profilKdkmp.kec || '';
+      document.getElementById('prof-kab').value = profilKdkmp.kab || '';
+      document.getElementById('prof-prov').value = profilKdkmp.prov || '';
+      document.getElementById('prof-alamat').value = profilKdkmp.alamat || '';
+      document.getElementById('prof-kode').value = profilKdkmp.kode || 'KDKMP';
+      document.getElementById('modal-profil').classList.remove('hidden');
+    }
+
+    function closeProfilModal() {
+      document.getElementById('modal-profil').classList.add('hidden');
+    }
+
+    function simpanProfil() {
+      profilKdkmp.desa = document.getElementById('prof-desa').value.trim();
+      profilKdkmp.kec = document.getElementById('prof-kec').value.trim();
+      profilKdkmp.kab = document.getElementById('prof-kab').value.trim();
+      profilKdkmp.prov = document.getElementById('prof-prov').value.trim();
+      profilKdkmp.alamat = document.getElementById('prof-alamat').value.trim();
+      profilKdkmp.kode = document.getElementById('prof-kode').value.trim() || 'KDKMP';
+      saveData();
+      closeProfilModal();
+      renderProfil();
+      renderSTBPreview();
+    }
+
+    function compressImage(file, maxW, callback) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/png', 0.85));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function uploadLogo(event, side) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImage(file, 320, dataUrl => {
+        if (side === 'kiri') profilKdkmp.logoKiri = dataUrl;
+        else profilKdkmp.logoKanan = dataUrl;
+        saveData();
+        renderProfil();
+      });
+    }
+
+    function resetLogo(side) {
+      if (side === 'kiri') profilKdkmp.logoKiri = '';
+      else profilKdkmp.logoKanan = '';
+      saveData();
+      renderProfil();
+    }
+
+    function renderProfil() {
+      const labelDesa = profilKdkmp.desa ? `KDKMP ${profilKdkmp.desa}` : 'Koperasi Desa/Kelurahan Merah Putih';
+      document.getElementById('header-subtitle').textContent = `${labelDesa}${profilKdkmp.kec ? ' • Kec. ' + profilKdkmp.kec : ''}${profilKdkmp.kab ? ', ' + profilKdkmp.kab : ''}`;
+      document.getElementById('kop-rekap-nama').textContent = labelDesa;
+
+      document.getElementById('prev-kop-desa').textContent = `DESA/KELURAHAN ${(profilKdkmp.desa || '....................').toUpperCase()} KECAMATAN ${(profilKdkmp.kec || '....................').toUpperCase()}`;
+      document.getElementById('prev-kop-kab').textContent = `KABUPATEN/KOTA ${(profilKdkmp.kab || '....................').toUpperCase()}, ${(profilKdkmp.prov || '....................').toUpperCase()}`;
+      document.getElementById('prev-kop-alamat').textContent = `Alamat: ${profilKdkmp.alamat || '................................'}`;
 
       document.getElementById('prev-logo-kiri').innerHTML = profilKdkmp.logoKiri
         ? `<img src="${profilKdkmp.logoKiri}" alt="Logo Kiri" />`
@@ -1003,7 +1098,7 @@
           if (brgLama) {
             brgLama.stok = trxLama.jenis === 'MASUK' ? brgLama.stok + trxLama.jumlah : Math.max(0, brgLama.stok - trxLama.jumlah);
           }
-          return alert(`Stok tidak mencukupi! Stok ${brgBaru.nama} tersedia hanya ${brgBaru.stok}${brgBaru.satuan}.`);
+          return alert(`Stok tidak mencukupi! Stok ${brgBaru.nama} tersedia hanya ${brgBaru.stok} ${brgBaru.satuan}.`);
         }
         brgBaru.stok = jenis === 'MASUK' ? brgBaru.stok + jumlah : brgBaru.stok - jumlah;
         Object.assign(trxLama, {
@@ -1018,7 +1113,7 @@
       }
 
       if (jenis === 'KELUAR' && jumlah > brgBaru.stok) {
-        return alert(`Stok tidak mencukupi! Stok ${brgBaru.nama} saat ini hanya ${brgBaru.stok}${brgBaru.satuan}.`);
+        return alert(`Stok tidak mencukupi! Stok ${brgBaru.nama} saat ini hanya ${brgBaru.stok} ${brgBaru.satuan}.`);
       }
 
       brgBaru.stok = jenis === 'MASUK' ? brgBaru.stok + jumlah : brgBaru.stok - jumlah;
@@ -1068,7 +1163,9 @@
       document.getElementById('stb-tanggal').value = t.tanggal;
       if (t.jenis === 'MASUK') {
         document.getElementById('stb-pengirim').value = t.pihak;
-        document.getElementById('stb-penerima').value = profilKdkmp.desa ? `KDKMP ${profilKdkmp.desa}` : 'KDKMP'; } else { document.getElementById('stb-pengirim').value = profilKdkmp.desa ? `KDKMP ${profilKdkmp.desa}` : 'KDKMP';
+        document.getElementById('stb-penerima').value = profilKdkmp.desa ? `KDKMP ${profilKdkmp.desa}` : 'KDKMP';
+      } else {
+        document.getElementById('stb-pengirim').value = profilKdkmp.desa ? `KDKMP ${profilKdkmp.desa}` : 'KDKMP';
         document.getElementById('stb-penerima').value = t.pihak;
       }
       document.getElementById('stb-ttd-diterima').value = t.pic || '';
@@ -1271,7 +1368,75 @@
 
       ['dibuat', 'diterima'].forEach(role => {
         const nama = document.getElementById('stb-ttd-' + role).value.trim();
-        document.getElementById('prev-nama-' + role).textContent = nama ? `( ${nama} )` : '(___________________)'; const imgEl = document.getElementById('prev-img-' + role); if (stbTtd[role]) { imgEl.src = stbTtd[role]; imgEl.style.display = 'block'; } else { imgEl.src = ''; imgEl.style.display = 'none'; } }); }  function simpanArsipSTB() { const jenis = document.getElementById('stb-jenis').value; const shouldSync = document.getElementById('stb-sync-stok').checked;  // Jika sedang membuka arsip lama yang sudah tersinkron, perbarui arsip tanpa menggandakan stok if (activeStbId) { const existing = arsipSTB.find(x => x.id === activeStbId); if (existing) { Object.assign(existing, { jenis, noDo: document.getElementById('stb-no-do').value, noPo: document.getElementById('stb-no-po').value, tanggal: document.getElementById('stb-tanggal').value, jam: document.getElementById('stb-jam').value, pengirim: document.getElementById('stb-pengirim').value, alamatPengirim: document.getElementById('stb-alamat-pengirim').value, penerima: document.getElementById('stb-penerima').value, namaDibuat: document.getElementById('stb-ttd-dibuat').value, namaDiterima: document.getElementById('stb-ttd-diterima').value, ttd: { ...stbTtd }, fotoBukti: stbFotoBukti, items: JSON.parse(JSON.stringify(stbItems)) }); saveData(); renderAll(); alert('Arsip STB diperbarui (stok tidak diubah ulang).'); return true; } }  const data = { id: 'stb-' + Date.now(), jenis, noDo: document.getElementById('stb-no-do').value, noPo: document.getElementById('stb-no-po').value, tanggal: document.getElementById('stb-tanggal').value, jam: document.getElementById('stb-jam').value, pengirim: document.getElementById('stb-pengirim').value, alamatPengirim: document.getElementById('stb-alamat-pengirim').value, penerima: document.getElementById('stb-penerima').value, namaDibuat: document.getElementById('stb-ttd-dibuat').value, namaDiterima: document.getElementById('stb-ttd-diterima').value, ttd: { ...stbTtd }, fotoBukti: stbFotoBukti, syncedToStok: false, items: JSON.parse(JSON.stringify(stbItems)) };  if (shouldSync) { // Validasi stok keluar terlebih dahulu if (jenis === 'KELUAR') { for (const it of data.items) { const jml = Number(it.jumlah \vert{}\vert{} 0); if (it.barangId && jml > 0) { const brg = dataBarang.find(b => b.id === it.barangId); if (brg && jml > brg.stok) { alert(`Stok ${brg.nama} tidak cukup (tersisa ${brg.stok}${brg.satuan}). Penyimpanan dibatalkan.`);
+        document.getElementById('prev-nama-' + role).textContent = nama ? `( ${nama} )` : '(___________________)';
+        const imgEl = document.getElementById('prev-img-' + role);
+        if (stbTtd[role]) {
+          imgEl.src = stbTtd[role];
+          imgEl.style.display = 'block';
+        } else {
+          imgEl.src = '';
+          imgEl.style.display = 'none';
+        }
+      });
+    }
+
+    function simpanArsipSTB() {
+      const jenis = document.getElementById('stb-jenis').value;
+      const shouldSync = document.getElementById('stb-sync-stok').checked;
+
+      // Jika sedang membuka arsip lama yang sudah tersinkron, perbarui arsip tanpa menggandakan stok
+      if (activeStbId) {
+        const existing = arsipSTB.find(x => x.id === activeStbId);
+        if (existing) {
+          Object.assign(existing, {
+            jenis,
+            noDo: document.getElementById('stb-no-do').value,
+            noPo: document.getElementById('stb-no-po').value,
+            tanggal: document.getElementById('stb-tanggal').value,
+            jam: document.getElementById('stb-jam').value,
+            pengirim: document.getElementById('stb-pengirim').value,
+            alamatPengirim: document.getElementById('stb-alamat-pengirim').value,
+            penerima: document.getElementById('stb-penerima').value,
+            namaDibuat: document.getElementById('stb-ttd-dibuat').value,
+            namaDiterima: document.getElementById('stb-ttd-diterima').value,
+            ttd: { ...stbTtd },
+            fotoBukti: stbFotoBukti,
+            items: JSON.parse(JSON.stringify(stbItems))
+          });
+          saveData();
+          renderAll();
+          alert('Arsip STB diperbarui (stok tidak diubah ulang).');
+          return true;
+        }
+      }
+
+      const data = {
+        id: 'stb-' + Date.now(),
+        jenis,
+        noDo: document.getElementById('stb-no-do').value,
+        noPo: document.getElementById('stb-no-po').value,
+        tanggal: document.getElementById('stb-tanggal').value,
+        jam: document.getElementById('stb-jam').value,
+        pengirim: document.getElementById('stb-pengirim').value,
+        alamatPengirim: document.getElementById('stb-alamat-pengirim').value,
+        penerima: document.getElementById('stb-penerima').value,
+        namaDibuat: document.getElementById('stb-ttd-dibuat').value,
+        namaDiterima: document.getElementById('stb-ttd-diterima').value,
+        ttd: { ...stbTtd },
+        fotoBukti: stbFotoBukti,
+        syncedToStok: false,
+        items: JSON.parse(JSON.stringify(stbItems))
+      };
+
+      if (shouldSync) {
+        // Validasi stok keluar terlebih dahulu
+        if (jenis === 'KELUAR') {
+          for (const it of data.items) {
+            const jml = Number(it.jumlah || 0);
+            if (it.barangId && jml > 0) {
+              const brg = dataBarang.find(b => b.id === it.barangId);
+              if (brg && jml > brg.stok) {
+                alert(`Stok ${brg.nama} tidak cukup (tersisa ${brg.stok} ${brg.satuan}). Penyimpanan dibatalkan.`);
                 return false;
               }
             }
@@ -1293,7 +1458,7 @@
                 jumlah: jml,
                 pihak: jenis === 'MASUK' ? (data.pengirim || 'Pengiriman STB') : (data.penerima || 'Penerima STB'),
                 pic: data.namaDiterima || data.namaDibuat || 'Petugas STB',
-                catatan: `DO: ${data.noDo \vert{}\vert{} '-'} / PO:${data.noPo || '-'}`
+                catatan: `DO: ${data.noDo || '-'} / PO: ${data.noPo || '-'}`
               });
             }
           }
@@ -1371,7 +1536,7 @@
         const matchJ = !jenis || (d.jenis || 'MASUK') === jenis;
         return matchQ && matchJ;
       });
-      document.getElementById('badge-arsip-stb').textContent = `${filtered.length} /${arsipSTB.length} Dokumen`;
+      document.getElementById('badge-arsip-stb').textContent = `${filtered.length} / ${arsipSTB.length} Dokumen`;
       const tbody = document.getElementById('table-arsip-stb');
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-5 text-center text-slate-400">Tidak ada arsip STB yang cocok.</td></tr>`;
@@ -1381,4 +1546,297 @@
         const j = d.jenis || 'MASUK';
         return `
         <tr class="hover:bg-slate-50">
-          <td class="px-
+          <td class="px-4 py-2.5 font-mono">${escapeHTML(d.noDo || '-')} / ${escapeHTML(d.noPo || '-')}</td>
+          <td class="px-4 py-2.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${j === 'MASUK' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${j}</span></td>
+          <td class="px-4 py-2.5 whitespace-nowrap">${escapeHTML(d.tanggal || '-')}</td>
+          <td class="px-4 py-2.5">${escapeHTML(d.pengirim || '-')} → ${escapeHTML(d.penerima || '-')}</td>
+          <td class="px-4 py-2.5">${(d.items || []).length} item</td>
+          <td class="px-4 py-2.5 text-center whitespace-nowrap">
+            <button onclick="muatArsipSTB('${d.id}')" class="text-blue-600 hover:underline mr-2">Muat</button>
+            <button onclick="hapusArsipSTB('${d.id}')" class="text-rose-600 hover:underline">Hapus</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function resetFormSTB() {
+      activeStbId = null;
+      document.getElementById('stb-jenis').value = 'MASUK';
+      document.getElementById('stb-no-do').value = '';
+      document.getElementById('stb-no-po').value = '';
+      document.getElementById('stb-pengirim').value = '';
+      document.getElementById('stb-alamat-pengirim').value = '';
+      document.getElementById('stb-penerima').value = '';
+      document.getElementById('stb-ttd-dibuat').value = '';
+      document.getElementById('stb-ttd-diterima').value = '';
+      document.getElementById('stb-sync-stok').checked = true;
+      document.getElementById('stb-sync-status-banner').classList.add('hidden');
+      stbTtd = { dibuat: '', diterima: '' };
+      stbFotoBukti = '';
+      ['dibuat', 'diterima'].forEach(syncThumbTTD);
+      syncThumbFotoSTB();
+      stbItems = [];
+      renderSTBItemsForm();
+      renderSTBPreview();
+    }
+
+    // ================= RENDER ALL =================
+    function renderAll() {
+      renderProfil();
+      renderDashboard();
+      renderDropdownBarang();
+      renderBarang();
+      renderKartuStok();
+      renderRiwayat();
+      renderArsipSTB();
+      document.getElementById('printDate').textContent = 'Dicetak pada: ' + new Date().toLocaleString('id-ID');
+    }
+
+    function renderDashboard() {
+      const bulanFilter = document.getElementById('dash-bulan')?.value || '';
+      const trxFiltered = bulanFilter ? dataTrx.filter(t => (t.tanggal || '').startsWith(bulanFilter)) : dataTrx;
+
+      const totalSKU = dataBarang.length;
+      const totalStok = dataBarang.reduce((acc, b) => acc + Number(b.stok), 0);
+      const totalAset = dataBarang.reduce((acc, b) => acc + (Number(b.stok) * Number(b.harga || 0)), 0);
+      const totalMasuk = trxFiltered.filter(t => t.jenis === 'MASUK').reduce((acc, t) => acc + Number(t.jumlah), 0);
+      const totalKeluar = trxFiltered.filter(t => t.jenis === 'KELUAR').reduce((acc, t) => acc + Number(t.jumlah), 0);
+
+      document.getElementById('kpi-sku').textContent = totalSKU;
+      document.getElementById('kpi-total-stok').textContent = `Total ${totalStok.toLocaleString('id-ID')} unit tersimpan`;
+      document.getElementById('kpi-masuk').textContent = totalMasuk.toLocaleString('id-ID');
+      document.getElementById('kpi-keluar').textContent = totalKeluar.toLocaleString('id-ID');
+      document.getElementById('kpi-masuk-sub').textContent = bulanFilter ? `Unit masuk (${bulanFilter})` : 'Akumulasi unit masuk';
+      document.getElementById('kpi-keluar-sub').textContent = bulanFilter ? `Unit keluar (${bulanFilter})` : 'Akumulasi unit keluar';
+      document.getElementById('kpi-aset').textContent = formatRupiah(totalAset);
+
+      const lowStock = dataBarang.filter(b => b.stok <= b.min);
+      document.getElementById('badge-low-stock').textContent = `${lowStock.length} Barang`;
+      document.getElementById('table-low-stock').innerHTML = lowStock.length === 0
+        ? `<tr><td colspan="6" class="px-5 py-6 text-center text-slate-400">Tidak ada barang dengan stok menipis.</td></tr>`
+        : lowStock.map(b => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 font-mono text-xs">${escapeHTML(b.kode)}</td>
+            <td class="px-5 py-3 font-medium">${escapeHTML(b.nama)}</td>
+            <td class="px-5 py-3 text-slate-600">${escapeHTML(b.kategori)}</td>
+            <td class="px-5 py-3 text-right font-bold text-rose-600">${b.stok} ${escapeHTML(b.satuan)}</td>
+            <td class="px-5 py-3 text-right text-slate-500">${b.min} ${escapeHTML(b.satuan)}</td>
+            <td class="px-5 py-3 text-center">
+              <span class="px-2 py-0.5 text-xs font-semibold rounded-full ${b.stok === 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}">
+                ${b.stok === 0 ? 'Habis' : 'Menipis'}
+              </span>
+            </td>
+          </tr>`).join('');
+
+      const recent = trxFiltered.slice(0, 5);
+      document.getElementById('table-recent').innerHTML = recent.length === 0
+        ? `<tr><td colspan="6" class="px-5 py-6 text-center text-slate-400">Belum ada transaksi tercatat.</td></tr>`
+        : recent.map(t => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 whitespace-nowrap">${escapeHTML(t.tanggal)}</td>
+            <td class="px-5 py-3">
+              <span class="px-2 py-0.5 text-xs font-bold rounded-full ${t.jenis === 'MASUK' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${t.jenis}</span>
+            </td>
+            <td class="px-5 py-3 font-medium">${escapeHTML(t.barangNama)}</td>
+            <td class="px-5 py-3 text-right font-semibold">${t.jenis === 'MASUK' ? '+' : '-'}${t.jumlah} ${escapeHTML(t.satuan)}</td>
+            <td class="px-5 py-3">${escapeHTML(t.pihak)}</td>
+            <td class="px-5 py-3 text-slate-500">${escapeHTML(t.pic)}</td>
+          </tr>`).join('');
+    }
+
+    function renderDropdownBarang() {
+      const sel = document.getElementById('trx-barang');
+      const current = sel.value;
+      sel.innerHTML = `<option value="">-- Pilih Barang --</option>` +
+        dataBarang.map(b => `<option value="${b.id}">${escapeHTML(b.kode)} - ${escapeHTML(b.nama)} (Stok: ${b.stok} ${escapeHTML(b.satuan)})</option>`).join('');
+      sel.value = current;
+
+      const ksSel = document.getElementById('kartu-stok-barang');
+      const ksCurr = ksSel.value;
+      ksSel.innerHTML = `<option value="">-- Pilih Barang --</option>` +
+        dataBarang.map(b => `<option value="${b.id}">${escapeHTML(b.kode)} - ${escapeHTML(b.nama)} (${escapeHTML(b.satuan)})</option>`).join('');
+      ksSel.value = ksCurr;
+    }
+
+    function renderKartuStok() {
+      const brgId = document.getElementById('kartu-stok-barang')?.value || '';
+      const box = document.getElementById('kartu-stok-summary');
+      if (!brgId) {
+        box.classList.add('hidden');
+        return;
+      }
+      const brg = dataBarang.find(b => b.id === brgId);
+      if (!brg) return;
+      const list = dataTrx.filter(t => t.barangId === brgId);
+      const masuk = list.filter(t => t.jenis === 'MASUK').reduce((a, b) => a + Number(b.jumlah), 0);
+      const keluar = list.filter(t => t.jenis === 'KELUAR').reduce((a, b) => a + Number(b.jumlah), 0);
+      document.getElementById('ks-masuk').textContent = `${masuk} ${brg.satuan}`;
+      document.getElementById('ks-keluar').textContent = `${keluar} ${brg.satuan}`;
+      document.getElementById('ks-sisa').textContent = `${brg.stok} ${brg.satuan}`;
+      box.classList.remove('hidden');
+      renderRiwayat();
+    }
+
+    function renderBarang() {
+      const q = (document.getElementById('search-barang')?.value || '').toLowerCase();
+      const filtered = dataBarang.filter(b =>
+        b.kode.toLowerCase().includes(q) || b.nama.toLowerCase().includes(q) || b.kategori.toLowerCase().includes(q)
+      );
+      document.getElementById('table-barang').innerHTML = filtered.length === 0
+        ? `<tr><td colspan="8" class="px-5 py-6 text-center text-slate-400">Belum ada data barang.</td></tr>`
+        : filtered.map(b => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 font-mono text-xs">${escapeHTML(b.kode)}</td>
+            <td class="px-5 py-3 font-medium">${escapeHTML(b.nama)}</td>
+            <td class="px-5 py-3 text-slate-600">${escapeHTML(b.kategori)}</td>
+            <td class="px-5 py-3 text-right font-bold ${b.stok <= b.min ? 'text-rose-600' : 'text-slate-800'}">${b.stok} ${escapeHTML(b.satuan)}</td>
+            <td class="px-5 py-3 text-right text-slate-500">${b.min}</td>
+            <td class="px-5 py-3 text-right">${formatRupiah(b.harga)}</td>
+            <td class="px-5 py-3 text-right font-medium text-blue-700">${formatRupiah(b.stok * b.harga)}</td>
+            <td class="px-5 py-3 text-center whitespace-nowrap no-print">
+              <button onclick="editBarang('${b.id}')" class="text-xs text-blue-600 hover:underline mr-2">Edit</button>
+              <button onclick="hapusBarang('${b.id}')" class="text-xs text-rose-600 hover:underline">Hapus</button>
+            </td>
+          </tr>`).join('');
+    }
+
+    function getFilteredTrx() {
+      const ksBrg = document.getElementById('kartu-stok-barang')?.value || '';
+      const q = (document.getElementById('filter-cari')?.value || '').toLowerCase();
+      const jenis = document.getElementById('filter-jenis')?.value || '';
+      const dari = document.getElementById('filter-dari')?.value || '';
+      const sampai = document.getElementById('filter-sampai')?.value || '';
+      return dataTrx.filter(t => {
+        const matchBrg = !ksBrg || t.barangId === ksBrg;
+        const matchQ = !q || t.barangNama.toLowerCase().includes(q) || t.pihak.toLowerCase().includes(q) || t.pic.toLowerCase().includes(q) || (t.catatan || '').toLowerCase().includes(q);
+        const matchJenis = !jenis || t.jenis === jenis;
+        const matchDari = !dari || t.tanggal >= dari;
+        const matchSampai = !sampai || t.tanggal <= sampai;
+        return matchBrg && matchQ && matchJenis && matchDari && matchSampai;
+      });
+    }
+
+    function renderRiwayat() {
+      const list = getFilteredTrx();
+      const sumMasuk = list.filter(t => t.jenis === 'MASUK').reduce((a, b) => a + Number(b.jumlah), 0);
+      const sumKeluar = list.filter(t => t.jenis === 'KELUAR').reduce((a, b) => a + Number(b.jumlah), 0);
+      document.getElementById('rekap-masuk').textContent = sumMasuk.toLocaleString('id-ID');
+      document.getElementById('rekap-keluar').textContent = sumKeluar.toLocaleString('id-ID');
+
+      document.getElementById('table-riwayat').innerHTML = list.length === 0
+        ? `<tr><td colspan="8" class="px-5 py-6 text-center text-slate-400">Belum ada transaksi tercatat.</td></tr>`
+        : list.map(t => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 whitespace-nowrap">${escapeHTML(t.tanggal)}</td>
+            <td class="px-5 py-3">
+              <span class="px-2 py-0.5 text-xs font-bold rounded-full ${t.jenis === 'MASUK' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${t.jenis}</span>
+            </td>
+            <td class="px-5 py-3 font-medium">${escapeHTML(t.barangNama)}</td>
+            <td class="px-5 py-3 text-right font-semibold">${t.jenis === 'MASUK' ? '+' : '-'}${t.jumlah} ${escapeHTML(t.satuan)}</td>
+            <td class="px-5 py-3">${escapeHTML(t.pihak)}</td>
+            <td class="px-5 py-3 text-slate-500">${escapeHTML(t.catatan || '-')}</td>
+            <td class="px-5 py-3 text-slate-600">${escapeHTML(t.pic)}</td>
+            <td class="px-5 py-3 text-center whitespace-nowrap no-print">
+              <button onclick="buatSTBDariTransaksi('${t.id}')" class="text-xs text-emerald-700 hover:underline mr-2">STB</button>
+              <button onclick="editTransaksi('${t.id}')" class="text-xs text-blue-600 hover:underline mr-2">Edit</button>
+              <button onclick="hapusTransaksi('${t.id}')" class="text-xs text-rose-600 hover:underline">Hapus</button>
+            </td>
+          </tr>`).join('');
+    }
+
+    function resetFilter() {
+      document.getElementById('kartu-stok-barang').value = '';
+      document.getElementById('kartu-stok-summary').classList.add('hidden');
+      document.getElementById('filter-cari').value = '';
+      document.getElementById('filter-jenis').value = '';
+      document.getElementById('filter-dari').value = '';
+      document.getElementById('filter-sampai').value = '';
+      renderRiwayat();
+    }
+
+    // Export CSV
+    function exportCSV() {
+      const rows = [['Tanggal', 'Jenis', 'Nama Barang', 'Jumlah', 'Satuan', 'Supplier/Tujuan', 'Catatan', 'Petugas']];
+      getFilteredTrx().forEach(t => {
+        rows.push([t.tanggal, t.jenis, t.barangNama, t.jumlah, t.satuan, t.pihak, t.catatan || '', t.pic]);
+      });
+      const csvContent = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rekap-barang-kdkmp-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Backup & Restore JSON
+    function backupJSON() {
+      const payload = {
+        profil: profilKdkmp,
+        barang: dataBarang,
+        transaksi: dataTrx,
+        stb: arsipSTB,
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-kdkmp-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      localStorage.setItem(STORAGE_KEY_LAST_BACKUP, new Date().toLocaleString('id-ID'));
+      renderProfil();
+    }
+
+    function restoreJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.barang) && Array.isArray(parsed.transaksi)) {
+            dataBarang = parsed.barang;
+            dataTrx = parsed.transaksi;
+            if (parsed.profil) profilKdkmp = parsed.profil;
+            if (Array.isArray(parsed.stb)) arsipSTB = parsed.stb;
+            saveData();
+            renderAll();
+            renderSTBPreview();
+            alert('Data & arsip STB berhasil dipulihkan!');
+          } else {
+            alert('Format file backup tidak valid.');
+          }
+        } catch {
+          alert('Gagal membaca file JSON.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetSemuaData() {
+      if (!confirm('PERINGATAN: Hapus SEMUA data barang, transaksi, dan arsip STB di browser ini? Pastikan Anda sudah melakukan Backup JSON!')) return;
+      const ketik = prompt('Ketik "HAPUS" untuk mengonfirmasi:');
+      if (ketik !== 'HAPUS') return;
+      dataBarang = [];
+      dataTrx = [];
+      arsipSTB = [];
+      saveData();
+      resetFormSTB();
+      renderAll();
+      alert('Semua data berhasil dikosongkan.');
+    }
+
+    // Inisialisasi awal
+    const now = new Date();
+    document.getElementById('trx-tanggal').value = now.toISOString().slice(0, 10);
+    document.getElementById('stb-tanggal').value = now.toISOString().slice(0, 10);
+    document.getElementById('stb-jam').value = now.toTimeString().slice(0, 5);
+    resetFormSTB();
+    renderAll();
+  </script>
+</body>
+</html>
