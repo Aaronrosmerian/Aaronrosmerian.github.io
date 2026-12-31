@@ -822,6 +822,38 @@
         let isComparingOriginal = false;
         let isDraggingText = false;
         let exportFormat = 'png';
+        let renderRafId = null;
+        let histogramTimer = null;
+
+        // Pre-cached Film Grain pattern agar tidak berat saat slider digeser
+        let cachedGrainPattern = null;
+        function getGrainPattern() {
+            if (cachedGrainPattern) return cachedGrainPattern;
+            const grainSize = 180;
+            const gCanvas = document.createElement('canvas');
+            gCanvas.width = grainSize;
+            gCanvas.height = grainSize;
+            const gCtx = gCanvas.getContext('2d');
+            const gData = gCtx.createImageData(grainSize, grainSize);
+            for (let i = 0; i < gData.data.length; i += 4) {
+                const v = Math.random() * 255;
+                gData.data[i] = v;
+                gData.data[i + 1] = v;
+                gData.data[i + 2] = v;
+                gData.data[i + 3] = 55;
+            }
+            gCtx.putImageData(gData, 0, 0);
+            cachedGrainPattern = ctx.createPattern(gCanvas, 'repeat');
+            return cachedGrainPattern;
+        }
+
+        function scheduleRender() {
+            if (renderRafId) return;
+            renderRafId = requestAnimationFrame(() => {
+                renderRafId = null;
+                renderCanvas();
+            });
+        }
 
         // DOM Elements
         const canvas = document.getElementById('editorCanvas');
@@ -1080,26 +1112,12 @@
                 ctx.restore();
             }
 
-            // 5c. Optical Effect: Film Grain
+            // 5c. Optical Effect: Film Grain (Menggunakan Cache Pattern)
             if (!isComparingOriginal && state.grain > 0) {
                 ctx.save();
-                const grainSize = 220;
-                const gCanvas = document.createElement('canvas');
-                gCanvas.width = grainSize;
-                gCanvas.height = grainSize;
-                const gCtx = gCanvas.getContext('2d');
-                const gData = gCtx.createImageData(grainSize, grainSize);
-                for (let i = 0; i < gData.data.length; i += 4) {
-                    const v = Math.random() * 255;
-                    gData.data[i] = v;
-                    gData.data[i + 1] = v;
-                    gData.data[i + 2] = v;
-                    gData.data[i + 3] = Math.round((state.grain / 100) * 58);
-                }
-                gCtx.putImageData(gData, 0, 0);
-                const pattern = ctx.createPattern(gCanvas, 'repeat');
                 ctx.globalCompositeOperation = 'overlay';
-                ctx.fillStyle = pattern;
+                ctx.globalAlpha = (state.grain / 100);
+                ctx.fillStyle = getGrainPattern();
                 ctx.fillRect(stampPad, stampPad, imgOutW, imgOutH);
                 ctx.restore();
             }
@@ -1170,9 +1188,9 @@
                 ctx.fillText(state.textContent, posX, posY);
                 ctx.restore();
             }
-
-            // 8. Update Live RGB Histogram
-            updateHistogram();
+            // 8. Update Live RGB Histogram (di-debounce agar tidak membebani CPU)
+            clearTimeout(histogramTimer);
+            histogramTimer = setTimeout(updateHistogram, 120);
         }
 
         // --- LIVE RGB HISTOGRAM ---
@@ -1257,7 +1275,7 @@
                 el.addEventListener('input', (e) => {
                     state[id] = parseFloat(e.target.value);
                     valEl.textContent = `${state[id]}${unit}`;
-                    renderCanvas();
+                    scheduleRender();
                 });
             });
 
@@ -1273,7 +1291,7 @@
             document.getElementById('ctrl-tintOpacity').addEventListener('input', (e) => {
                 state.tintOpacity = parseInt(e.target.value, 10);
                 document.getElementById('val-tintOpacity').textContent = `${state.tintOpacity}%`;
-                renderCanvas();
+                scheduleRender();
             });
 
             document.getElementById('ctrl-blendMode').addEventListener('change', (e) => {
