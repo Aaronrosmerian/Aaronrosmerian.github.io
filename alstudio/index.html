@@ -1701,22 +1701,88 @@
             const quality = parseInt(document.getElementById('ctrl-exportQuality').value, 10) / 100;
             const mimeType = `image/${exportFormat}`;
             const ext = exportFormat === 'jpeg' ? 'jpg' : exportFormat;
+            const fullFileName = `${fileNameInput}.${ext}`;
 
             // Ensure original comparison mode is off before exporting
             isComparingOriginal = false;
             renderCanvas();
 
-            try {
-                const dataUrl = canvas.toDataURL(mimeType, quality);
+            // Detect iOS / iPadOS devices
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+            const triggerBlobDownload = (blob) => {
+                const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
-                link.download = `${fileNameInput}.${ext}`;
-                link.href = dataUrl;
+                link.download = fullFileName;
+                link.href = url;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+            };
 
-                document.getElementById('exportModal').classList.add('hidden');
-                showToast(`Gambar berhasil diunduh sebagai .${ext.toUpperCase()}!`);
+            try {
+                canvas.toBlob(async (blob) => {
+                    if (!blob) {
+                        showToast('Gagal membuat file gambar.');
+                        return;
+                    }
+
+                    // Pada iOS, prioritaskan Web Share API agar bisa langsung "Simpan Gambar" ke Galeri/Photos
+                    if (isIOS && navigator.canShare) {
+                        try {
+                            const file = new File([blob], fullFileName, { type: mimeType });
+                            if (navigator.canShare({ files: [file] })) {
+                                await navigator.share({
+                                    files: [file],
+                                    title: fullFileName
+                                });
+                                document.getElementById('exportModal').classList.add('hidden');
+                                showToast('Pilih "Simpan Gambar" pada menu berbagi!');
+                                return;
+                            }
+                        } catch (shareErr) {
+                            if (shareErr.name === 'AbortError') return;
+                            // Jika share gagal/dibatalkan sistem, lanjut ke fallback tab baru
+                        }
+                    }
+
+                    if (isIOS) {
+                        // Fallback khusus iOS: buka gambar di tab baru untuk tekan-lama -> Simpan ke Foto
+                        const dataUrl = canvas.toDataURL(mimeType, quality);
+                        const win = window.open();
+                        if (win) {
+                            win.document.write(`
+                                <!DOCTYPE html>
+                                <html>
+                                <head>
+                                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                                    <title>${fullFileName}</title>
+                                    <style>
+                                        body { margin: 0; background: #090a0f; color: #e2e8f0; font-family: -apple-system, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 16px; box-sizing: border-box; text-align: center; }
+                                        img { max-width: 100%; max-height: 80vh; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+                                        p { font-size: 14px; margin-bottom: 16px; color: #a5b4fc; }
+                                    </style>
+                                </head>
+                                <body>
+                                    <p>Tekan & tahan gambar di bawah, lalu pilih <b>"Tambahkan ke Foto"</b> / <b>"Simpan Gambar"</b>.</p>
+                                    <img src="${dataUrl}" alt="${fullFileName}" />
+                                </body>
+                                </html>
+                            `);
+                            win.document.close();
+                            document.getElementById('exportModal').classList.add('hidden');
+                            showToast('Tekan & tahan gambar untuk menyimpan ke Foto');
+                            return;
+                        }
+                    }
+
+                    // Standard desktop / Android download via Blob URL
+                    triggerBlobDownload(blob);
+                    document.getElementById('exportModal').classList.add('hidden');
+                    showToast(`Gambar berhasil diunduh sebagai .${ext.toUpperCase()}!`);
+                }, mimeType, quality);
             } catch (err) {
                 showToast('Gagal mengunduh: Gambar dibatasi izin keamanan browser.');
             }
